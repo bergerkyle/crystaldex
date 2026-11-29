@@ -2474,6 +2474,23 @@ a:hover {
   margin: 0;
 }
 
+.stat-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.stat-inputs label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.8rem;
+}
+
+.stat-inputs input {
+  width: 4.5rem;
+}
+
 .save-desc {
   display: block;
 }

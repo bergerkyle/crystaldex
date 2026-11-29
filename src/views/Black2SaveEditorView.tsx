@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react'
 import {
   MAX_EV,
+  MAX_EV_TOTAL,
+  MAX_IV,
   NATURES,
   NUM_MOVES,
   abilityChoices,
   abilityName,
+  allAbilityOptions,
   itemName,
   itemOptions,
   moveInfo,
@@ -18,13 +21,17 @@ import {
 } from '../black2Save'
 import { EditablePicker } from './SaveEditorView'
 
-const EV_LABELS = ['HP', 'Atk', 'Def', 'Spe', 'SpA', 'SpD']
+const STAT_LABELS = ['HP', 'Atk', 'Def', 'Spe', 'SpA', 'SpD']
+
+const clamp = (value: string, max: number) =>
+  Math.min(max, Math.max(0, Math.floor(Number(value)) || 0))
 
 export function Black2SaveEditorView() {
   const [save, setSave] = useState<Black2Save | null>(null)
   const [party, setParty] = useState<PartyMon[]>([])
   const [fileName, setFileName] = useState('save.sav')
   const [error, setError] = useState<string | null>(null)
+  const [anyAbility, setAnyAbility] = useState(false)
 
   const species = useMemo(
     () => speciesOptions().map((s) => ({ key: String(s.id), label: s.name })),
@@ -36,6 +43,13 @@ export function Black2SaveEditorView() {
   )
   const moves = useMemo(
     () => moveOptions().map((m) => ({ key: String(m.id), label: m.name })),
+    [],
+  )
+  const allAbilities = useMemo(
+    () =>
+      allAbilityOptions()
+        .map((a) => ({ key: `${a.id}:0`, label: a.name }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
     [],
   )
 
@@ -112,15 +126,25 @@ export function Black2SaveEditorView() {
 
         {save && (
           <>
+            <label className="shiny-toggle">
+              <input
+                type="checkbox"
+                checked={anyAbility}
+                onChange={(e) => setAnyAbility(e.target.checked)}
+              />
+              <span>Allow any ability (not just the species' own)</span>
+            </label>
             <ul className="save-party">
               {party.map((mon, i) => {
                 const name = speciesName(mon.species) ?? `Unknown (#${mon.species})`
                 const abilities = abilityChoices(mon.species)
-                const abilityOptions = abilities.map((a) => ({
-                  key: `${a.id}:${a.hidden ? 1 : 0}`,
-                  label: `${abilityName(a.id) ?? `#${a.id}`}${a.hidden ? ' (Hidden)' : ''}`,
-                }))
-                const maxed = mon.evs.every((ev) => ev === MAX_EV)
+                const abilityOptions = anyAbility
+                  ? allAbilities
+                  : abilities.map((a) => ({
+                      key: `${a.id}:${a.hidden ? 1 : 0}`,
+                      label: `${abilityName(a.id) ?? `#${a.id}`}${a.hidden ? ' (Hidden)' : ''}`,
+                    }))
+                const evTotal = mon.evs.reduce((sum, ev) => sum + ev, 0)
                 return (
                   <li key={i}>
                     <details className="save-mon">
@@ -183,7 +207,7 @@ export function Black2SaveEditorView() {
                           <dd>
                             <EditablePicker
                               options={abilityOptions}
-                              showAll
+                              showAll={!anyAbility}
                               label="ability"
                               placeholder="Search abilities..."
                               onSelect={(k) => {
@@ -226,26 +250,49 @@ export function Black2SaveEditorView() {
 
                           <dt>EVs</dt>
                           <dd>
-                            <label className="shiny-toggle">
-                              <input
-                                type="checkbox"
-                                checked={maxed}
-                                onChange={(e) =>
-                                  update(i, {
-                                    evs: e.target.checked
-                                      ? mon.evs.map(() => MAX_EV)
-                                      : [...save.party[i].evs],
-                                  })
-                                }
-                              />
-                              <span>Max EVs ({MAX_EV} in every stat)</span>
-                            </label>
-                            <span className="meta-text">
-                              {' '}
-                              {mon.evs
-                                .map((ev, n) => `${EV_LABELS[n]} ${ev}`)
-                                .join(' · ')}
+                            <div className="stat-inputs">
+                              {mon.evs.map((ev, n) => (
+                                <label key={n}>
+                                  <span>{STAT_LABELS[n]}</span>
+                                  <input
+                                    className="search"
+                                    type="number"
+                                    min={0}
+                                    max={MAX_EV}
+                                    value={ev}
+                                    aria-label={`${STAT_LABELS[n]} EVs`}
+                                    onChange={(e) =>
+                                      update(i, {
+                                        evs: mon.evs.map((v, s) =>
+                                          s === n ? clamp(e.target.value, MAX_EV) : v,
+                                        ),
+                                      })
+                                    }
+                                  />
+                                </label>
+                              ))}
+                            </div>
+                            <span
+                              className={evTotal > MAX_EV_TOTAL ? 'error' : 'meta-text'}
+                            >
+                              Total {evTotal} / {MAX_EV_TOTAL}
                             </span>
+                          </dd>
+
+                          <dt>IVs</dt>
+                          <dd>
+                            <span className="meta-text">
+                              {mon.ivs
+                                .map((iv, n) => `${STAT_LABELS[n]} ${iv}`)
+                                .join(' · ')}
+                            </span>{' '}
+                            <button
+                              className="move-link"
+                              disabled={mon.ivs.every((iv) => iv === MAX_IV)}
+                              onClick={() => update(i, { ivs: mon.ivs.map(() => MAX_IV) })}
+                            >
+                              Max IVs
+                            </button>
                           </dd>
                         </dl>
 
