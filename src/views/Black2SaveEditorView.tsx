@@ -150,6 +150,7 @@ export function Black2SaveEditorView() {
                     <details className="save-mon">
                       <summary>
                         <strong>{name}</strong>
+                        {mon.shiny && <span className="meta-text"> ★</span>}
                         <span className="meta-text"> Lv. {mon.level}</span>
                       </summary>
                       <div className="save-mon-body">
@@ -164,6 +165,18 @@ export function Black2SaveEditorView() {
                             >
                               <strong>{name}</strong>
                             </EditablePicker>
+                          </dd>
+
+                          <dt>Shiny</dt>
+                          <dd>
+                            <label className="shiny-toggle">
+                              <input
+                                type="checkbox"
+                                checked={mon.shiny}
+                                onChange={(e) => update(i, { shiny: e.target.checked })}
+                              />
+                              <span>{mon.shiny ? 'Shiny ★' : 'Not shiny'}</span>
+                            </label>
                           </dd>
 
                           <dt>Level</dt>

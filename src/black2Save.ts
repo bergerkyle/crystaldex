@@ -128,6 +128,7 @@ export interface PartyMon {
   nature: number
   ability: number
   hiddenAbility: boolean
+  shiny: boolean
   evs: number[] // HP, Atk, Def, Spe, SpA, SpD (save order)
   ivs: number[] // same order as evs
   moves: number[]
@@ -240,6 +241,22 @@ const readIvs = (raw: Uint8Array) => {
   return Array.from({ length: 6 }, (_, i) => (word >>> (5 * i)) & 31)
 }
 
+const shinyValue = (raw: Uint8Array, pv: number) => {
+  const v = view(raw)
+  return v.getUint16(0xc, true) ^ v.getUint16(0xe, true) ^ (pv >>> 16) ^ (pv & 0xffff)
+}
+
+// Shiny status comes from the PV, so toggling it rewrites the PV's high half.
+// The low half (gender) and bit 16 (ability slot) are kept.
+function setShiny(raw: Uint8Array, shiny: boolean) {
+  const v = view(raw)
+  const pv = v.getUint32(0, true)
+  if ((shinyValue(raw, pv) < 8) === shiny) return
+  const target = v.getUint16(0xc, true) ^ v.getUint16(0xe, true) ^ (pv & 0xffff)
+  const high = shiny ? (target & ~1) | ((pv >>> 16) & 1) : (pv >>> 16) ^ 0x8000
+  v.setUint32(0, ((high << 16) | (pv & 0xffff)) >>> 0, true)
+}
+
 function readMon(stored: Uint8Array): PartyMon {
   const raw = decryptPk5(stored)
   const v = view(raw)
@@ -250,6 +267,7 @@ function readMon(stored: Uint8Array): PartyMon {
     nature: raw[0x41],
     ability: raw[0x15] | (hasAbilityExt(raw) ? raw[ABILITY_EXT + 4] << 8 : 0),
     hiddenAbility: (raw[0x42] & 1) !== 0,
+    shiny: shinyValue(raw, v.getUint32(0, true)) < 8,
     evs: Array.from(raw.subarray(0x18, 0x1e)),
     ivs: readIvs(raw),
     moves: Array.from({ length: NUM_MOVES }, (_, i) =>
@@ -290,6 +308,7 @@ function writeMon(mon: PartyMon): Uint8Array {
     raw.fill(0, ABILITY_EXT, ABILITY_EXT + 5)
   }
   raw[0x42] = (raw[0x42] & ~1) | (mon.hiddenAbility ? 1 : 0)
+  setShiny(raw, mon.shiny)
   raw[0x41] = mon.nature
   mon.evs.forEach((ev, i) => (raw[0x18 + i] = ev))
   // Keep the egg and nickname flags in the top two bits.
