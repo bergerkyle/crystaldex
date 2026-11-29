@@ -101,20 +101,25 @@ export const speciesOptions = () =>
 export const moveOptions = () =>
   Object.entries(MOVES).map(([id, m]) => ({ id: Number(id), name: m[0] }))
 
-// The ability slot is a single byte, so ids above 255 cannot be stored.
 export function abilityChoices(species: number) {
   const s = SPECIES[species]
   if (!s) return []
   const normal = s[3].map((id) => ({ id, hidden: false }))
-  return [...normal, ...(s[4] ? [{ id: s[4], hidden: true }] : [])].filter(
-    (a) => a.id <= 0xff,
-  )
+  return [...normal, ...(s[4] ? [{ id: s[4], hidden: true }] : [])]
 }
 
 export const allAbilityOptions = () =>
   Object.entries(ABILITIES)
     .map(([id, name]) => ({ id: Number(id), name }))
-    .filter((a) => a.id > 0 && a.id <= 0xff)
+    .filter((a) => a.id > 0)
+
+// Boundless stores the high byte of ability ids above 255 in the unused
+// bytes 0x43-0x47 as 01 "B2A" followed by that byte; the game zeroes them
+// again for ordinary abilities.
+const ABILITY_EXT = 0x43
+const ABILITY_EXT_MAGIC = [0x01, 0x42, 0x32, 0x41]
+const hasAbilityExt = (raw: Uint8Array) =>
+  ABILITY_EXT_MAGIC.every((b, i) => raw[ABILITY_EXT + i] === b)
 
 export interface PartyMon {
   species: number
@@ -243,7 +248,7 @@ function readMon(stored: Uint8Array): PartyMon {
     level: raw[0x8c],
     item: v.getUint16(0xa, true),
     nature: raw[0x41],
-    ability: raw[0x15],
+    ability: raw[0x15] | (hasAbilityExt(raw) ? raw[ABILITY_EXT + 4] << 8 : 0),
     hiddenAbility: (raw[0x42] & 1) !== 0,
     evs: Array.from(raw.subarray(0x18, 0x1e)),
     ivs: readIvs(raw),
@@ -278,7 +283,12 @@ function writeMon(mon: PartyMon): Uint8Array {
     }
   }
   v.setUint16(0xa, mon.item, true)
-  raw[0x15] = mon.ability
+  raw[0x15] = mon.ability & 0xff
+  if (mon.ability > 0xff) {
+    raw.set([...ABILITY_EXT_MAGIC, mon.ability >> 8], ABILITY_EXT)
+  } else if (hasAbilityExt(raw)) {
+    raw.fill(0, ABILITY_EXT, ABILITY_EXT + 5)
+  }
   raw[0x42] = (raw[0x42] & ~1) | (mon.hiddenAbility ? 1 : 0)
   raw[0x41] = mon.nature
   mon.evs.forEach((ev, i) => (raw[0x18 + i] = ev))
