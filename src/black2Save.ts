@@ -10,6 +10,10 @@ const PARTY_BLOCK = 0x18e00
 const PARTY_BLOCK_LENGTH = 0x534
 const PARTY_CHECKSUM = 0x19336
 const PARTY_CHECKSUM_MIRROR = 0x36234
+// The block checksums are listed in a table that carries its own CRC.
+const CHECKSUM_TABLE = 0x36200
+const CHECKSUM_TABLE_LENGTH = 0xb4
+const CHECKSUM_TABLE_CRC = 0x362c2
 const PARTY_COUNT = 0x18e04
 const PARTY_MONS = 0x18e08
 const PKM_SIZE = 220
@@ -255,12 +259,17 @@ function partyChecksumOk(d: Uint8Array, base: number): boolean {
   return crc16(d, base + PARTY_BLOCK, PARTY_BLOCK_LENGTH) === stored
 }
 
+function tableChecksumOk(d: Uint8Array, base: number): boolean {
+  const stored = view(d).getUint16(base + CHECKSUM_TABLE_CRC, true)
+  return crc16(d, base + CHECKSUM_TABLE, CHECKSUM_TABLE_LENGTH) === stored
+}
+
 export function parseBlack2Save(buffer: ArrayBuffer): Black2Save {
   const data = new Uint8Array(buffer.slice(0))
   if (data.length < MAIN_SIZE) {
     throw new Error('This file is too small to be a Black 2 save (.sav).')
   }
-  if (!partyChecksumOk(data, 0)) {
+  if (!partyChecksumOk(data, 0) || !tableChecksumOk(data, 0)) {
     throw new Error(
       'Party checksum mismatch: this is not a valid Black 2 / White 2 save.',
     )
@@ -293,6 +302,11 @@ export function writeBlack2Save(
     const crc = crc16(d, base + PARTY_BLOCK, PARTY_BLOCK_LENGTH)
     view(d).setUint16(base + PARTY_CHECKSUM, crc, true)
     view(d).setUint16(base + PARTY_CHECKSUM_MIRROR, crc, true)
+    view(d).setUint16(
+      base + CHECKSUM_TABLE_CRC,
+      crc16(d, base + CHECKSUM_TABLE, CHECKSUM_TABLE_LENGTH),
+      true,
+    )
   }
   return d
 }
