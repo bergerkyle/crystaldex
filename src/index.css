@@ -2477,3 +2477,17 @@ a:hover {
 .save-desc {
   display: block;
 }
+
+.color-select {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 0.6rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.color-select option,
+.color-select optgroup {
+  background: Canvas;
+  color: CanvasText;
+}
