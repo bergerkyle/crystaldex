@@ -1,3 +1,4 @@
+import { ColorOptions, resolveSpritePalette, type SpriteColor } from '../blessings'
 import { useEffect, useMemo, useState } from 'react'
 import {
   formatName,
@@ -49,7 +50,7 @@ export function PokedexView({
 }: PokedexViewProps) {
   const [typeFilter, setTypeFilter] = useState('')
   const [regionFilter, setRegionFilter] = useState('')
-  const [showShinyGrid, setShowShinyGrid] = useState(false)
+  const [gridColor, setGridColor] = useState<SpriteColor>('default')
   const [page, setPage] = useState(1)
   const PAGE_SIZE = 24
 
@@ -232,12 +233,13 @@ export function PokedexView({
         {!selected ? (
           <main className="detail pokemon-grid-page">
             <label className="shiny-toggle pokedex-grid-shiny-toggle">
-              <input
-                type="checkbox"
-                checked={showShinyGrid}
-                onChange={(event) => setShowShinyGrid(event.target.checked)}
-              />
-              <span>Shiny</span>
+              <span>Color</span>
+              <select
+                value={gridColor}
+                onChange={(event) => setGridColor(event.target.value)}
+              >
+                <ColorOptions />
+              </select>
             </label>
             {loadingList && <p className="muted">Loading...</p>}
             {listError && <p className="error">{listError}</p>}
@@ -256,8 +258,8 @@ export function PokedexView({
                       <AnimatedFrontSprite
                         className="pokemon-card-sprite"
                         front={p.frontSprite}
-                        shiny={showShinyGrid}
-                        shinyPalette={p.shinyPalette}
+                        shiny
+                        shinyPalette={resolveSpritePalette(gridColor, p.shinyPalette)}
                         ariaLabel={`${formatName(p.name, p.region, allNames)} front sprite`}
                         displaySize={112}
                       />

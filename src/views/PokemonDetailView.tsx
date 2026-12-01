@@ -1,3 +1,4 @@
+import { ColorOptions, resolveSpritePalette, type SpriteColor } from '../blessings'
 import { PokemonSprite } from '../PokemonSprite'
 import { useEffect, useState } from 'react'
 import {
@@ -369,10 +370,10 @@ export function PokemonDetailView({
   onOpenItem,
   onOpenLocation,
 }: PokemonDetailViewProps) {
-  const [showShiny, setShowShiny] = useState(false)
+  const [spriteColor, setSpriteColor] = useState<SpriteColor>('default')
 
   useEffect(() => {
-    setShowShiny(false)
+    setSpriteColor('default')
   }, [detail?.name, detail?.region])
 
   const displayEncounters = detail
@@ -410,22 +411,21 @@ export function PokemonDetailView({
           {detail.region && (
             <p className="region">{formatName(detail.region)}</p>
           )}
-          {detail.shinyPalette && (
-            <label className="shiny-toggle" htmlFor="pokemon-shiny-toggle">
-              <input
-                id="pokemon-shiny-toggle"
-                type="checkbox"
-                checked={showShiny}
-                onChange={(event) => setShowShiny(event.target.checked)}
-              />
-              <span>Shiny</span>
-            </label>
-          )}
+          <label className="shiny-toggle" htmlFor="pokemon-color-select">
+            <span>Color</span>
+            <select
+              id="pokemon-color-select"
+              value={spriteColor}
+              onChange={(event) => setSpriteColor(event.target.value)}
+            >
+              <ColorOptions />
+            </select>
+          </label>
           <PokemonSprite
             front={detail.sprites.front}
             back={detail.sprites.back}
-            shiny={showShiny}
-            shinyPalette={detail.shinyPalette}
+            shiny
+            shinyPalette={resolveSpritePalette(spriteColor, detail.shinyPalette)}
           />
           <div className="ability mb-4">
             {detail.abilities.length === 0 ? (
