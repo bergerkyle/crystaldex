@@ -1,4 +1,4 @@
-import { ColorOptions, resolveSpritePalette, type SpriteColor } from '../blessings'
+import { ColorOptions, colorSelectStyle, resolveSpritePalette, type SpriteColor } from '../blessings'
 import { useEffect, useMemo, useState } from 'react'
 import {
   formatName,
@@ -235,6 +235,8 @@ export function PokedexView({
             <label className="shiny-toggle pokedex-grid-shiny-toggle">
               <span>Color</span>
               <select
+              className="color-select"
+              style={colorSelectStyle(gridColor)}
                 value={gridColor}
                 onChange={(event) => setGridColor(event.target.value)}
               >

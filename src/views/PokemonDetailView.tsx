@@ -1,4 +1,4 @@
-import { ColorOptions, resolveSpritePalette, type SpriteColor } from '../blessings'
+import { ColorOptions, colorSelectStyle, resolveSpritePalette, type SpriteColor } from '../blessings'
 import { PokemonSprite } from '../PokemonSprite'
 import { useEffect, useState } from 'react'
 import {
@@ -414,6 +414,8 @@ export function PokemonDetailView({
           <label className="shiny-toggle" htmlFor="pokemon-color-select">
             <span>Color</span>
             <select
+              className="color-select"
+              style={colorSelectStyle(spriteColor)}
               id="pokemon-color-select"
               value={spriteColor}
               onChange={(event) => setSpriteColor(event.target.value)}

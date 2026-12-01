@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import type { ShinyPalette } from './pokemon'
 
 export interface Blessing {
@@ -70,4 +71,22 @@ export function ColorOptions() {
       </optgroup>
     </>
   )
+}
+
+const SHINY_GOLD = '#f5c542'
+
+function readableTextColor(hex: string): string {
+  const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16))
+  return r * 0.299 + g * 0.587 + b * 0.114 > 150 ? '#1a1a1a' : '#ffffff'
+}
+
+// Background for the color dropdown: gold for shiny, the blessing's light
+// color for blessings, and the default look otherwise.
+export function colorSelectStyle(color: SpriteColor): CSSProperties | undefined {
+  const background =
+    color === 'shiny'
+      ? SHINY_GOLD
+      : BLESSINGS.find((b) => b.id === color)?.palette.color1
+  if (!background) return undefined
+  return { backgroundColor: background, color: readableTextColor(background) }
 }
