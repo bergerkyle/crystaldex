@@ -51,6 +51,7 @@ export function PokedexView({
   const [typeFilter, setTypeFilter] = useState('')
   const [regionFilter, setRegionFilter] = useState('')
   const [gridColor, setGridColor] = useState<SpriteColor>('default')
+  const [gridInverted, setGridInverted] = useState(false)
   const [page, setPage] = useState(1)
   const PAGE_SIZE = 24
 
@@ -232,17 +233,29 @@ export function PokedexView({
 
         {!selected ? (
           <main className="detail pokemon-grid-page">
-            <label className="shiny-toggle pokedex-grid-shiny-toggle">
-              <span>Color</span>
-              <select
-              className="color-select"
-              style={colorSelectStyle(gridColor)}
-                value={gridColor}
-                onChange={(event) => setGridColor(event.target.value)}
+            <div className="sprite-color-controls pokedex-grid-shiny-toggle">
+              <label className="shiny-toggle">
+                <span>Color</span>
+                <select
+                  className="color-select"
+                  style={colorSelectStyle(gridColor)}
+                  value={gridColor}
+                  onChange={(event) => setGridColor(event.target.value)}
+                >
+                  <ColorOptions />
+                </select>
+              </label>
+              <button
+                className="palette-invert-button"
+                type="button"
+                aria-label="Invert middle sprite colors"
+                aria-pressed={gridInverted}
+                disabled={gridColor === 'default'}
+                onClick={() => setGridInverted((inverted) => !inverted)}
               >
-                <ColorOptions />
-              </select>
-            </label>
+                Invert
+              </button>
+            </div>
             {loadingList && <p className="muted">Loading...</p>}
             {listError && <p className="error">{listError}</p>}
 
@@ -261,7 +274,11 @@ export function PokedexView({
                         className="pokemon-card-sprite"
                         front={p.frontSprite}
                         shiny
-                        shinyPalette={resolveSpritePalette(gridColor, p.shinyPalette)}
+                        shinyPalette={resolveSpritePalette(
+                          gridColor,
+                          p.shinyPalette,
+                          gridInverted,
+                        )}
                         ariaLabel={`${formatName(p.name, p.region, allNames)} front sprite`}
                         displaySize={112}
                       />

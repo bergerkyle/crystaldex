@@ -1093,6 +1093,36 @@ a:hover {
   margin-bottom: 1rem;
 }
 
+.sprite-color-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sprite-color-controls .shiny-toggle {
+  margin-bottom: 0;
+}
+
+.palette-invert-button {
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.palette-invert-button:hover:not(:disabled),
+.palette-invert-button[aria-pressed='true'] {
+  border-color: var(--text);
+}
+
+.palette-invert-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .sprites {
   display: flex;
   flex-wrap: wrap;

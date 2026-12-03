@@ -51,9 +51,32 @@ export function categoryRank(id: ItemCategoryId): number {
   return CATEGORY_RANK.get(id) ?? ITEM_CATEGORIES.length
 }
 
-// Items labeled "Teru-Sama" are placeholder/unused entries and are hidden.
+const UNOBTAINABLE_ITEM_KEYS = new Set([
+  'X_ACCURACY',
+  'GUARD_SPEC',
+  'DIRE_HIT',
+  'X_ATTACK',
+  'X_DEFEND',
+  'X_SPEED',
+  'X_SPECIAL',
+  'POKE_FLUTE',
+  'EXP_SHARE',
+  'NORMAL_BOX',
+  'GORGEOUS_BOX',
+  'ITEM_BE',
+  'ITEM_DC',
+  'ITEM_C3',
+  'ITEM_FA',
+  'BRICK_PIECE',
+  'EGG_TICKET',
+])
+
+// Placeholder/unused entries and unobtainable items are hidden.
 export function isHiddenItem(item: ItemListItem): boolean {
-  return /^teru-?sama$/i.test(item.name.trim())
+  return (
+    /^teru-?sama$/i.test(item.name.trim()) ||
+    UNOBTAINABLE_ITEM_KEYS.has(item.key.toUpperCase())
+  )
 }
 
 // Local /public fallback icons for items without an upstream picture.

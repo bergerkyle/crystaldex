@@ -371,9 +371,11 @@ export function PokemonDetailView({
   onOpenLocation,
 }: PokemonDetailViewProps) {
   const [spriteColor, setSpriteColor] = useState<SpriteColor>('default')
+  const [spriteInverted, setSpriteInverted] = useState(false)
 
   useEffect(() => {
     setSpriteColor('default')
+    setSpriteInverted(false)
   }, [detail?.name, detail?.region])
 
   const displayEncounters = detail
@@ -411,23 +413,39 @@ export function PokemonDetailView({
           {detail.region && (
             <p className="region">{formatName(detail.region)}</p>
           )}
-          <label className="shiny-toggle" htmlFor="pokemon-color-select">
-            <span>Color</span>
-            <select
-              className="color-select"
-              style={colorSelectStyle(spriteColor)}
-              id="pokemon-color-select"
-              value={spriteColor}
-              onChange={(event) => setSpriteColor(event.target.value)}
+          <div className="sprite-color-controls">
+            <label className="shiny-toggle" htmlFor="pokemon-color-select">
+              <span>Color</span>
+              <select
+                className="color-select"
+                style={colorSelectStyle(spriteColor)}
+                id="pokemon-color-select"
+                value={spriteColor}
+                onChange={(event) => setSpriteColor(event.target.value)}
+              >
+                <ColorOptions />
+              </select>
+            </label>
+            <button
+              className="palette-invert-button"
+              type="button"
+              aria-label="Invert middle sprite colors"
+              aria-pressed={spriteInverted}
+              disabled={spriteColor === 'default'}
+              onClick={() => setSpriteInverted((inverted) => !inverted)}
             >
-              <ColorOptions />
-            </select>
-          </label>
+              Invert
+            </button>
+          </div>
           <PokemonSprite
             front={detail.sprites.front}
             back={detail.sprites.back}
             shiny
-            shinyPalette={resolveSpritePalette(spriteColor, detail.shinyPalette)}
+            shinyPalette={resolveSpritePalette(
+              spriteColor,
+              detail.shinyPalette,
+              spriteInverted,
+            )}
           />
           <div className="ability mb-4">
             {detail.abilities.length === 0 ? (

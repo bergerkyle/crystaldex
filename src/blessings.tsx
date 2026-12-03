@@ -44,10 +44,16 @@ export type SpriteColor = 'default' | 'shiny' | string
 export function resolveSpritePalette(
   color: SpriteColor,
   shinyPalette: ShinyPalette | null,
+  inverted = false,
 ): ShinyPalette | null {
-  if (color === 'default') return null
-  if (color === 'shiny') return shinyPalette
-  return BLESSINGS.find((b) => b.id === color)?.palette ?? null
+  const palette =
+    color === 'default'
+      ? null
+      : color === 'shiny'
+        ? shinyPalette
+        : BLESSINGS.find((b) => b.id === color)?.palette ?? null
+  if (!palette || !inverted) return palette
+  return { color1: palette.color2, color2: palette.color1 }
 }
 
 export function ColorOptions() {
