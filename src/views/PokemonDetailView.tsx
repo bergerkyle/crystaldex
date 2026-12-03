@@ -426,16 +426,15 @@ export function PokemonDetailView({
                 <ColorOptions />
               </select>
             </label>
-            <button
-              className="palette-invert-button"
-              type="button"
-              aria-label="Invert middle sprite colors"
-              aria-pressed={spriteInverted}
-              disabled={spriteColor === 'default'}
-              onClick={() => setSpriteInverted((inverted) => !inverted)}
-            >
-              Invert
-            </button>
+            <label className="palette-invert-toggle">
+              <input
+                type="checkbox"
+                checked={spriteInverted}
+                disabled={spriteColor === 'default'}
+                onChange={(event) => setSpriteInverted(event.target.checked)}
+              />
+              <span>Invert</span>
+            </label>
           </div>
           <PokemonSprite
             front={detail.sprites.front}

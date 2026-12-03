@@ -245,16 +245,15 @@ export function PokedexView({
                   <ColorOptions />
                 </select>
               </label>
-              <button
-                className="palette-invert-button"
-                type="button"
-                aria-label="Invert middle sprite colors"
-                aria-pressed={gridInverted}
-                disabled={gridColor === 'default'}
-                onClick={() => setGridInverted((inverted) => !inverted)}
-              >
-                Invert
-              </button>
+              <label className="palette-invert-toggle">
+                <input
+                  type="checkbox"
+                  checked={gridInverted}
+                  disabled={gridColor === 'default'}
+                  onChange={(event) => setGridInverted(event.target.checked)}
+                />
+                <span>Invert</span>
+              </label>
             </div>
             {loadingList && <p className="muted">Loading...</p>}
             {listError && <p className="error">{listError}</p>}

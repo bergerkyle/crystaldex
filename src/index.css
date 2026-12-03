@@ -1103,22 +1103,15 @@ a:hover {
   margin-bottom: 0;
 }
 
-.palette-invert-button {
-  padding: 0.3rem 0.65rem;
-  border: 1px solid var(--border);
-  border-radius: 0.4rem;
-  background: var(--panel);
-  color: var(--text);
+.palette-invert-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   font-weight: 600;
   cursor: pointer;
 }
 
-.palette-invert-button:hover:not(:disabled),
-.palette-invert-button[aria-pressed='true'] {
-  border-color: var(--text);
-}
-
-.palette-invert-button:disabled {
+.palette-invert-toggle:has(input:disabled) {
   opacity: 0.4;
   cursor: not-allowed;
 }

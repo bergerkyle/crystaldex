@@ -93,23 +93,23 @@ function parsePictureFiles(source: string): Map<string, string> {
   return files
 }
 
+const WHITE: Rgb = [31, 31, 31]
+const BLACK: Rgb = [0, 0, 0]
 const to8 = (c: number) => Math.round((c * 255) / 31)
 
-// Swap the source's light/dark gray for the item's colours; white is transparent.
+// Swap the source's light/dark gray for the item's colours; white stays white.
 function recolor(png: PNG, light: Rgb, dark: Rgb): Buffer {
   const out = new PNG({ width: png.width, height: png.height })
   for (let i = 0; i < png.data.length; i += 4) {
     const v = png.data[i]
-    let color: Rgb | null
-    if (png.data[i + 3] === 0 || v > 212) color = null
+    let color: Rgb
+    if (png.data[i + 3] === 0 || v > 212) color = WHITE
     else if (v > 127) color = light
     else if (v > 42) color = dark
-    else color = [0, 0, 0]
-    if (!color) continue
-    const solid = color === light || color === dark
-    out.data[i] = solid ? to8(color[0]) : 0
-    out.data[i + 1] = solid ? to8(color[1]) : 0
-    out.data[i + 2] = solid ? to8(color[2]) : 0
+    else color = BLACK
+    out.data[i] = to8(color[0])
+    out.data[i + 1] = to8(color[1])
+    out.data[i + 2] = to8(color[2])
     out.data[i + 3] = 255
   }
   return PNG.sync.write(out)
