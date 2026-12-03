@@ -1468,6 +1468,7 @@ a:hover {
   image-rendering: pixelated;
   vertical-align: middle;
   flex-shrink: 0;
+  border-radius: 6px;
 }
 
 .item-name-with-icon {
