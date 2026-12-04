@@ -85,6 +85,7 @@ export interface Move {
 export interface EvosAttacks {
   evolutions: Evolution[]
   moves: Move[]
+  learnsetOf?: string
 }
 
 export interface MoveDef {
@@ -470,6 +471,12 @@ export function parseEvosAttacksFile(
     }
     if (!current) continue
 
+    const learnset = line.match(/^\s*learnset_of\s+(\w+)/)
+    if (learnset) {
+      current.learnsetOf = normalizeKey(learnset[1])
+      continue
+    }
+
     const move = line.match(/^\s*dbw\s+(\d+)\s*,\s*([A-Z0-9_]+)/)
     if (move) {
       current.moves.push({ level: Number(move[1]), move: move[2] })
@@ -481,6 +488,37 @@ export function parseEvosAttacksFile(
   }
 
   return result
+}
+
+export function resolveLearnsetReferences(
+  blocksByRegion: Map<string, Map<string, EvosAttacks>>,
+): void {
+  const fallback = new Map<string, EvosAttacks>()
+  const regionByBlock = new Map<EvosAttacks, Map<string, EvosAttacks>>()
+  for (const blocks of blocksByRegion.values()) {
+    for (const [key, block] of blocks) {
+      if (!fallback.has(key)) fallback.set(key, block)
+      regionByBlock.set(block, blocks)
+    }
+  }
+
+  const resolve = (block: EvosAttacks, visited: Set<EvosAttacks>): Move[] => {
+    if (visited.has(block)) return []
+    if (!block.learnsetOf) return block.moves
+    visited.add(block)
+    const target =
+      regionByBlock.get(block)?.get(block.learnsetOf) ??
+      fallback.get(block.learnsetOf)
+    return target ? [...block.moves, ...resolve(target, visited)] : block.moves
+  }
+
+  const resolved = new Map<EvosAttacks, Move[]>()
+  for (const blocks of blocksByRegion.values()) {
+    for (const block of blocks.values()) {
+      if (block.learnsetOf) resolved.set(block, resolve(block, new Set()))
+    }
+  }
+  for (const [block, moves] of resolved) block.moves = moves
 }
 
 export async function fetchEvosAttacks(

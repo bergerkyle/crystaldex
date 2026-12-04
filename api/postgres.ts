@@ -33,6 +33,7 @@ import {
   parseStats,
   parseTmHm,
   parseTmHmLearnset,
+  resolveLearnsetReferences,
   parseShinyPalette,
   parseTypes,
   spriteUrl,
@@ -269,6 +270,10 @@ export async function syncDatabase(): Promise<{
   await mapLimit(evoFileRegions, 8, async (region) => {
     evosBlocks.set(region, await fetchEvosAttacks(region, entries))
   })
+
+  resolveLearnsetReferences(
+    new Map(evoFileRegions.map((region) => [region, evosBlocks.get(region)!])),
+  )
 
   const evosFallbackByPokemonKey = new Map<string, EvosAttacks>()
   for (const region of evoFileRegions) {
