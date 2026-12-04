@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { AppHeader } from './components/AppHeader'
 import { AboutView } from './views/AboutView'
 import { SaveEditorView } from './views/SaveEditorView'
+import { Black2SaveEditorView } from './views/Black2SaveEditorView'
 import { ItemDetailView } from './views/ItemDetailView'
 import { ItemsView } from './views/ItemsView'
 import { LocationDetailView } from './views/LocationDetailView'
@@ -38,6 +39,7 @@ type Route =
   | { view: 'trainer'; key: string }
   | { view: 'about' }
   | { view: 'save' }
+  | { view: 'save-black2' }
 
 const SAVE_EDITOR_CODE = '1337'
 
@@ -50,6 +52,9 @@ function parseRoute(pathname: string, search: string): Route {
   // Unauthorized /save visits fall through to the main page (see redirect below).
   if (pathname === '/save' && params.get('code') === SAVE_EDITOR_CODE) {
     return { view: 'save' }
+  }
+  if (pathname === '/save/black2' && params.get('code') === SAVE_EDITOR_CODE) {
+    return { view: 'save-black2' }
   }
 
   if (pathname.startsWith('/moves/')) {
@@ -121,6 +126,9 @@ function parseRoute(pathname: string, search: string): Route {
 
 function routePath(route: Route): string {
   if (route.view === 'save') return `/save?code=${SAVE_EDITOR_CODE}`
+  if (route.view === 'save-black2') {
+    return `/save/black2?code=${SAVE_EDITOR_CODE}`
+  }
   if (route.view === 'about') return '/about'
   if (route.view === 'trainers') return '/trainers'
   if (route.view === 'trainer') return trainerPath(route.key)
@@ -200,7 +208,10 @@ export default function App() {
     useState(false)
 
   useEffect(() => {
-    if (route.view !== 'save' && window.location.pathname === '/save') {
+    const onSavePath = ['/save', '/save/black2'].includes(
+      window.location.pathname,
+    )
+    if (route.view !== 'save' && route.view !== 'save-black2' && onSavePath) {
       window.history.replaceState({}, '', '/')
     }
   }, [route])
@@ -477,7 +488,7 @@ export default function App() {
         active={
           route.view === 'pokedex'
             ? 'pokedex'
-            : route.view === 'save'
+            : route.view === 'save' || route.view === 'save-black2'
               ? null
               : route.view === 'about'
                 ? 'about'
@@ -671,6 +682,7 @@ export default function App() {
           itemList={itemList}
         />
       )}
+      {route.view === 'save-black2' && <Black2SaveEditorView />}
       {route.view === 'about' && (
         <AboutView
           version={aboutVersion}
