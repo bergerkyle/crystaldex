@@ -589,42 +589,10 @@ function parseMoveDescriptions(source: string): string[] {
   const labels = [
     ...source.matchAll(/^\s*dw\s+([A-Za-z0-9_]+Description)\b/gm),
   ].map((m) => m[1])
-
-  const textByLabel = new Map<string, string>()
-  let currentLabel: string | null = null
-  let currentText = ''
-
-  const appendDescriptionFragment = (
-    base: string,
-    fragment: string,
-  ): string => {
-    const clean = fragment.replace(/@/g, '').trim()
-    if (!clean) return base
-    if (!base) return clean
-    if (/^[,.;:!?)]/.test(clean) || /[(/-]$/.test(base)) {
-      return `${base}${clean}`
-    }
-    return `${base} ${clean}`
-  }
-
-  for (const line of source.split('\n')) {
-    const label = line.match(/^([A-Za-z0-9_]+Description):/)
-    if (label) {
-      if (currentLabel) textByLabel.set(currentLabel, currentText)
-      currentLabel = label[1]
-      currentText = ''
-      continue
-    }
-
-    if (!currentLabel) continue
-    if (!/^\s*(db|next)\b/.test(line)) continue
-
-    for (const quoted of line.matchAll(/"([^"]*)"/g)) {
-      currentText = appendDescriptionFragment(currentText, quoted[1])
-    }
-  }
-  if (currentLabel) textByLabel.set(currentLabel, currentText)
-
+  const textByLabel = parseDescriptionBlocks(
+    source,
+    /^([A-Za-z0-9_]+Description):/,
+  )
   return labels.map((label) => textByLabel.get(label) ?? '')
 }
 
@@ -1550,32 +1518,10 @@ function abilityKeyToName(key: string): string {
   return key.replace(/([a-z])([A-Z])/g, '$1 $2')
 }
 
-// Parse XxxDesc: db/next lines from descriptions.asm.
+// Parse XxxDesc: text blocks from descriptions.asm.
 // Returns Map<abilityKey, description> with "@" stripped.
 function parseAbilityDescriptions(source: string): Map<string, string> {
-  const result = new Map<string, string>()
-  let currentKey: string | null = null
-  let currentText = ''
-
-  for (const line of source.split('\n')) {
-    const label = line.match(/^([A-Za-z0-9_]+)Desc:/)
-    if (label) {
-      if (currentKey) result.set(currentKey, currentText)
-      currentKey = label[1]
-      currentText = ''
-      continue
-    }
-    if (!currentKey) continue
-    if (!/^\s*(db|next)\b/.test(line)) continue
-    for (const quoted of line.matchAll(/"([^"]*)"/g)) {
-      const fragment = quoted[1].replace(/@/g, '').trim()
-      if (!fragment) continue
-      currentText = currentText ? `${currentText} ${fragment}` : fragment
-    }
-  }
-  if (currentKey) result.set(currentKey, currentText)
-
-  return result
+  return parseDescriptionBlocks(source, /^([A-Za-z0-9_]+)Desc:/)
 }
 
 // Ordered ABILITY_* constants from ability_constants.asm (index = ability id,
@@ -1862,6 +1808,15 @@ function assembleItemDescription(fragments: string[]): string {
 // Map of description label (e.g. "DragonFangDesc") -> assembled visible text,
 // parsed from the XxxDesc: db/next blocks in descriptions.asm.
 export function parseItemDescriptions(source: string): Map<string, string> {
+  return parseDescriptionBlocks(source, /^([A-Za-z0-9_]+Desc):/)
+}
+
+// Shared by move, ability and item descriptions: collects the quoted strings
+// of every text directive (db/next/page/line/para/cont) under each label.
+function parseDescriptionBlocks(
+  source: string,
+  labelPattern: RegExp,
+): Map<string, string> {
   const result = new Map<string, string>()
   let currentLabel: string | null = null
   let fragments: string[] = []
@@ -1872,7 +1827,7 @@ export function parseItemDescriptions(source: string): Map<string, string> {
   }
 
   for (const line of source.split('\n')) {
-    const label = line.match(/^([A-Za-z0-9_]+Desc):/)
+    const label = line.match(labelPattern)
     if (label) {
       flush()
       currentLabel = label[1]
@@ -1880,7 +1835,7 @@ export function parseItemDescriptions(source: string): Map<string, string> {
       continue
     }
     if (!currentLabel) continue
-    if (!/^\s*(db|next)\b/.test(line)) continue
+    if (!/^\s*(db|next|page|line|para|cont)\b/.test(line)) continue
     for (const quoted of line.matchAll(/"([^"]*)"/g)) {
       fragments.push(quoted[1])
     }
