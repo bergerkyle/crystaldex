@@ -1812,7 +1812,7 @@ export function parseItemDescriptions(source: string): Map<string, string> {
 }
 
 // Shared by move, ability and item descriptions: collects the quoted strings
-// of every text directive (db/next/page/line/para/cont) under each label.
+// of every text directive (db/desc/next/page/line/para/cont) under each label.
 function parseDescriptionBlocks(
   source: string,
   labelPattern: RegExp,
@@ -1835,7 +1835,7 @@ function parseDescriptionBlocks(
       continue
     }
     if (!currentLabel) continue
-    if (!/^\s*(db|next|page|line|para|cont)\b/.test(line)) continue
+    if (!/^\s*(db|desc|next|page|line|para|cont)\b/.test(line)) continue
     for (const quoted of line.matchAll(/"([^"]*)"/g)) {
       fragments.push(quoted[1])
     }
