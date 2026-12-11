@@ -5,13 +5,21 @@
 //   - VIOLET_CITY in johto -> File:Johto_Violet_City_Map.png (same for towns).
 //   - Already-uploaded maps are skipped unless `force` is set, and the run
 //     stops at `budgetMs`, so repeated calls finish within a serverless limit.
+import { createHash } from 'node:crypto'
 import { fetchWildEncounterData } from './parser.js'
 import { getSupabase } from './postgres.js'
 import { MAP_BUCKET, listMapPaths, mapPath } from './locationMaps.js'
 
-const WIKI_API = 'https://bulbapedia.bulbagarden.net/w/api.php'
-const USER_AGENT = 'crystaldex-pokedex (map sync script)'
-const BATCH_SIZE = 50
+const IMAGE_HOST = 'https://archives.bulbagarden.net/media/upload'
+// Bulbapedia rejects anonymous/default agents and hotlinked image requests
+// (403), so identify ourselves and send a same-site Referer.
+const USER_AGENT =
+  'Mozilla/5.0 (compatible; crystaldex-pokedex/1.0; +https://github.com/bergerkyle/crystaldex)'
+const HEADERS = {
+  'User-Agent': USER_AGENT,
+  Referer: 'https://bulbapedia.bulbagarden.net/',
+  Accept: 'application/json,image/png,image/*;q=0.8,*/*;q=0.5',
+}
 const CONCURRENCY = 8
 
 function fileTitle(region: string, route: string): string | null {
@@ -28,46 +36,12 @@ function fileTitle(region: string, route: string): string | null {
   return null
 }
 
-async function resolveUrls(titles: string[]): Promise<Map<string, string>> {
-  const urls = new Map<string, string>()
-  for (let i = 0; i < titles.length; i += BATCH_SIZE) {
-    const batch = titles.slice(i, i + BATCH_SIZE)
-    const params = new URLSearchParams({
-      action: 'query',
-      titles: batch.join('|'),
-      prop: 'imageinfo',
-      iiprop: 'url',
-      redirects: '1',
-      format: 'json',
-    })
-    const res = await fetch(`${WIKI_API}?${params}`, {
-      headers: { 'User-Agent': USER_AGENT },
-    })
-    if (!res.ok) throw new Error(`Bulbapedia API failed (${res.status})`)
-    const data = (await res.json()) as {
-      query?: {
-        normalized?: { from: string; to: string }[]
-        redirects?: { from: string; to: string }[]
-        pages?: Record<string, { title: string; imageinfo?: { url: string }[] }>
-      }
-    }
-    const q = data.query
-    const byTitle = new Map<string, string>()
-    for (const page of Object.values(q?.pages ?? {})) {
-      const url = page.imageinfo?.[0]?.url
-      if (url) byTitle.set(page.title, url)
-    }
-    // Map each requested title through normalization and redirects.
-    const hop = (t: string) =>
-      q?.redirects?.find((r) => r.from === t)?.to ??
-      q?.normalized?.find((n) => n.from === t)?.to ??
-      t
-    for (const title of batch) {
-      const url = byTitle.get(hop(hop(title)))
-      if (url) urls.set(title, url)
-    }
-  }
-  return urls
+// The MediaWiki API answers 403 to server traffic, but the image host serves
+// files at a path derived from the MD5 of the filename, so build it directly.
+function imageUrl(title: string): string {
+  const file = title.replace(/^File:/, '')
+  const hash = createHash('md5').update(file).digest('hex')
+  return `${IMAGE_HOST}/${hash[0]}/${hash.slice(0, 2)}/${encodeURIComponent(file)}`
 }
 
 async function ensureBucket(): Promise<void> {
@@ -106,17 +80,18 @@ export async function syncLocationMaps(
   })
   const existing = force ? new Set<string>() : await listMapPaths(true)
   const todo = wanted.filter((w) => !existing.has(mapPath(w.region, w.route)))
-  const urls = await resolveUrls([...new Set(todo.map((w) => w.title))])
 
-  const downloads = new Map<string, Promise<Buffer | null>>()
+  const downloads = new Map<string, Promise<Buffer | string>>()
   const download = (url: string) => {
     let pending = downloads.get(url)
     if (!pending) {
-      pending = fetch(url, { headers: { 'User-Agent': USER_AGENT } })
+      pending = fetch(url, { headers: HEADERS })
         .then(async (res) =>
-          res.ok ? Buffer.from(await res.arrayBuffer()) : null,
+          res.ok
+            ? Buffer.from(await res.arrayBuffer())
+            : `download failed: HTTP ${res.status}`,
         )
-        .catch(() => null)
+        .catch((err: unknown) => `download failed: ${String(err)}`)
       downloads.set(url, pending)
     }
     return pending
@@ -134,14 +109,10 @@ export async function syncLocationMaps(
         return
       }
       const { region, route, title } = todo[next++]
-      const url = urls.get(title)
-      if (!url) {
-        missing.push(`${region}:${route} (${title})`)
-        continue
-      }
+      const url = imageUrl(title)
       const bytes = await download(url)
-      if (!bytes) {
-        missing.push(`${region}:${route} (download failed)`)
+      if (typeof bytes === 'string') {
+        missing.push(`${region}:${route} (${title}: ${bytes})`)
         continue
       }
       const { error } = await supabase.storage
