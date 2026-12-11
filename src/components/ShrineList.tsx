@@ -36,7 +36,7 @@ function describeService(service: ShrineService): string {
     case 'invert':
       return 'Swap its colors'
     case 'wash':
-      return 'Washes it back to its normal colors (removes shiny, blessings and swaps)'
+      return 'Wash away its colors'
   }
 }
 

@@ -194,6 +194,7 @@ async function buildShrines(): Promise<Shrine[]> {
 // Indoor shrine maps are shown on the town they are in.
 const SHRINE_LOCATION_OVERRIDES: Record<string, string> = {
   'johto:DANCE_THEATER': 'ECRUTEAK_CITY',
+  'johto:ICE_PATH_B_3_F': 'ICE_PATH_B3F',
   'hoenn:DEWFORD_HALL': 'DEWFORD_TOWN',
   'hoenn:LILYCOVE_PAINT_HOUSE': 'LILYCOVE_CITY',
   'kanto:CELADON_GAME_CORNER': 'CELADON_CITY',
@@ -218,6 +219,17 @@ export const EXTRA_LOCATIONS: { region: string; route: string }[] = [
 const META_KEY = 'shrines_json'
 let cache: Shrine[] | null = null
 
+// Painter first, then legendary blessings, then the Kimono Girl, then the rest.
+function rank(shrine: Shrine): number {
+  if (shrine.services.some((s) => s.kind === 'wash')) return 0
+  if (shrine.services.some((s) => s.legendary)) return 1
+  return shrine.name.startsWith('Kimono Girl') ? 2 : 3
+}
+
+function prepare(shrines: Shrine[]): Shrine[] {
+  return shrines.map(relocate).sort((a, b) => rank(a) - rank(b))
+}
+
 function relocate(shrine: Shrine): Shrine {
   const route = SHRINE_LOCATION_OVERRIDES[`${shrine.region}:${shrine.route}`]
   return route ? { ...shrine, route } : shrine
@@ -230,7 +242,7 @@ export async function syncShrines(): Promise<number> {
     .from('sync_meta')
     .upsert({ key: META_KEY, value: JSON.stringify(shrines) })
   if (error) throw new Error(`Save shrines failed: ${error.message}`)
-  cache = shrines.map(relocate)
+  cache = prepare(shrines)
   return shrines.length
 }
 
@@ -244,7 +256,7 @@ export async function getShrines(): Promise<Shrine[]> {
     .eq('key', META_KEY)
     .maybeSingle()
   if (data?.value) {
-    cache = (JSON.parse(data.value) as Shrine[]).map(relocate)
+    cache = prepare(JSON.parse(data.value) as Shrine[])
     return cache
   }
   await syncShrines()
