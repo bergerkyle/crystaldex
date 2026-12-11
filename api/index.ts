@@ -1,6 +1,8 @@
 import express from 'express'
 import { buildDeltaReport } from './deltaReport.js'
 import { fetchSaveConstants } from './saveConstants.js'
+import { getLocationInfo } from './locationMaps.js'
+import { syncLocationMaps } from './mapSync.js'
 import {
   getItem,
   getAbout,
@@ -104,6 +106,16 @@ app.get('/api/encounters/routes', async (_req, res) => {
 // ---------------------------------------------------------------------------
 // Move routes
 // ---------------------------------------------------------------------------
+
+app.get('/api/locations/:region/:route', async (req, res) => {
+  try {
+    res.json(await getLocationInfo(req.params.region, req.params.route))
+  } catch (err) {
+    res.status(502).json({
+      error: err instanceof Error ? err.message : 'Failed to load location',
+    })
+  }
+})
 
 app.get('/api/moves', async (_req, res) => {
   const startedAt = Date.now()
@@ -250,6 +262,28 @@ app.get('/api/sync', async (req, res) => {
     res
       .status(500)
       .json({ error: err instanceof Error ? err.message : 'Sync failed' })
+  }
+})
+
+// Downloads Bulbapedia maps into storage. Same auth as /api/sync. Skips maps
+// already stored (pass ?force=1 to redo) and stops before the function time
+// limit; call again while the response says `complete: false`.
+app.get('/api/sync/maps', async (req, res) => {
+  const secret = process.env.CRON_SECRET
+  if (secret && req.header('authorization') !== `Bearer ${secret}`) {
+    res.status(401).json({ error: 'Unauthorized' })
+    return
+  }
+  try {
+    const result = await syncLocationMaps({
+      force: req.query.force === '1',
+      budgetMs: 45_000,
+    })
+    res.json({ status: 'ok', ...result })
+  } catch (err) {
+    res.status(500).json({
+      error: err instanceof Error ? err.message : 'Map sync failed',
+    })
   }
 })
 

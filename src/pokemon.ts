@@ -175,6 +175,16 @@ export interface RouteGrassEncounters {
   encounters: EncounterRate[]
 }
 
+export interface MapConnection {
+  direction: 'north' | 'south' | 'west' | 'east'
+  route: string
+}
+
+export interface LocationInfo {
+  mapUrl: string | null
+  connections: MapConnection[]
+}
+
 export interface RouteEncounter {
   region: string
   route: string

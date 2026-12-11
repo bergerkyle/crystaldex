@@ -7,6 +7,7 @@ import {
   type FishingRod,
   type HeadbuttTree,
   type EncounterRate,
+  type LocationInfo,
   type RouteEncounter,
 } from '../pokemon'
 import { LocationAutocomplete } from '../components/LocationAutocomplete'
@@ -20,6 +21,7 @@ import { FIGHTING_TM_ICON, NORMAL_TM_ICON } from '../itemCategories'
 
 interface LocationDetailViewProps {
   routeDetail: RouteEncounter | null
+  locationInfo: LocationInfo | null
   region: string
   route: string
   trainers: TrainerListItem[]
@@ -308,6 +310,7 @@ function EncounterTable({
 
 export function LocationDetailView({
   routeDetail,
+  locationInfo,
   region,
   route,
   trainers,
@@ -349,6 +352,51 @@ export function LocationDetailView({
             {formatLocation(route)}
           </h1>
         </>
+      )}
+      {showLocation && locationInfo?.mapUrl && (
+        <img
+          className="location-map"
+          src={locationInfo.mapUrl}
+          alt={`Map of ${formatLocation(route)}`}
+          loading="lazy"
+        />
+      )}
+      {showLocation && locationInfo && locationInfo.connections.length > 0 && (
+        <section className="move-type-section">
+          <h2 className="route-detail-table-title">Connections</h2>
+          <ul className="location-connections">
+            {locationInfo.connections.map((connection) => {
+              const target =
+                allRoutes.find(
+                  (r) =>
+                    r.route === connection.route &&
+                    r.region.toLowerCase() === region.toLowerCase(),
+                ) ?? allRoutes.find((r) => r.route === connection.route)
+              return (
+                <li key={`${connection.direction}-${connection.route}`}>
+                  <span className="muted">
+                    {connection.direction.charAt(0).toUpperCase() +
+                      connection.direction.slice(1)}
+                    :
+                  </span>{' '}
+                  {target ? (
+                    <button
+                      type="button"
+                      className="move-table-link"
+                      onClick={() =>
+                        onOpenLocation(target.region, target.route)
+                      }
+                    >
+                      {formatLocation(connection.route)}
+                    </button>
+                  ) : (
+                    formatLocation(connection.route)
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
       )}
       {routeDetail && (
         <>

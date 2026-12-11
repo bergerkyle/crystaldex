@@ -11,6 +11,7 @@
     "dev:web": "vite",
     "dev:api": "tsx watch api/index.ts",
     "sync:icons": "tsx scripts/syncItemIcons.ts",
+    "sync:maps": "tsx scripts/syncLocationMaps.ts",
     "build": "vite build",
     "preview": "vite preview",
     "format": "prettier --write .",

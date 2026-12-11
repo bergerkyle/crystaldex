@@ -19,6 +19,7 @@ import {
 } from './trainers'
 import {
   type ItemDetail,
+  type LocationInfo,
   type ItemListItem,
   type MoveCatalogItem,
   type PokemonDetail,
@@ -196,6 +197,7 @@ export default function App() {
   >(null)
   const [loadingEncounterRoutes, setLoadingEncounterRoutes] = useState(false)
   const [locationFilter, setLocationFilter] = useState('')
+  const [locationInfo, setLocationInfo] = useState<LocationInfo | null>(null)
   const [mobileLocationsSidebarOpen, setMobileLocationsSidebarOpen] =
     useState(false)
 
@@ -389,6 +391,23 @@ export default function App() {
       )
       .finally(() => setLoadingEncounterRoutes(false))
   }, [route.view, encounterRoutes.length, loadingEncounterRoutes])
+
+  const locationKey =
+    route.view === 'location' ? `${route.region}/${route.route}` : null
+  useEffect(() => {
+    setLocationInfo(null)
+    if (!locationKey) return
+    let cancelled = false
+    fetch(`/api/locations/${locationKey}`)
+      .then((res) => (res.ok ? (res.json() as Promise<LocationInfo>) : null))
+      .then((info) => {
+        if (!cancelled) setLocationInfo(info)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [locationKey])
 
   const needsTrainerList =
     route.view === 'trainers' ||
@@ -708,6 +727,7 @@ export default function App() {
               route={route.route}
               trainers={trainerList}
               onOpenTrainer={(key) => navigate({ view: 'trainer', key })}
+              locationInfo={locationInfo}
               routeDetail={
                 encounterRoutes.find(
                   (routeEntry) =>
