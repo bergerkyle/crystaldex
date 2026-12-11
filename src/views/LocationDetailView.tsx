@@ -332,6 +332,24 @@ export function LocationDetailView({
   )
   const showLocation = routeDetail || locationTrainers.length > 0
 
+  const renderConnectionTarget = (key: string) => {
+    const target =
+      allRoutes.find(
+        (r) =>
+          r.route === key && r.region.toLowerCase() === region.toLowerCase(),
+      ) ?? allRoutes.find((r) => r.route === key)
+    if (!target) return formatLocation(key)
+    return (
+      <button
+        type="button"
+        className="move-table-link"
+        onClick={() => onOpenLocation(target.region, target.route)}
+      >
+        {formatLocation(key)}
+      </button>
+    )
+  }
+
   return (
     <div className="encounters-page">
       <div className="md:hidden">
@@ -361,43 +379,32 @@ export function LocationDetailView({
           loading="lazy"
         />
       )}
-      {showLocation && locationInfo && locationInfo.connections.length > 0 && (
-        <section className="move-type-section">
-          <h2 className="route-detail-table-title">Connections</h2>
-          <ul className="location-connections">
-            {locationInfo.connections.map((connection) => {
-              const target =
-                allRoutes.find(
-                  (r) =>
-                    r.route === connection.route &&
-                    r.region.toLowerCase() === region.toLowerCase(),
-                ) ?? allRoutes.find((r) => r.route === connection.route)
-              return (
+      {showLocation &&
+        locationInfo &&
+        (locationInfo.connections.length > 0 ||
+          locationInfo.warps.length > 0) && (
+          <section className="move-type-section">
+            <h2 className="route-detail-table-title">Connections</h2>
+            <ul className="location-connections">
+              {locationInfo.connections.map((connection) => (
                 <li key={`${connection.direction}-${connection.route}`}>
                   <span className="muted">
                     {connection.direction.charAt(0).toUpperCase() +
                       connection.direction.slice(1)}
                     :
                   </span>{' '}
-                  {target ? (
-                    <button
-                      type="button"
-                      className="move-table-link"
-                      onClick={() =>
-                        onOpenLocation(target.region, target.route)
-                      }
-                    >
-                      {formatLocation(connection.route)}
-                    </button>
-                  ) : (
-                    formatLocation(connection.route)
-                  )}
+                  {renderConnectionTarget(connection.route)}
                 </li>
-              )
-            })}
-          </ul>
-        </section>
-      )}
+              ))}
+              {locationInfo.warps.map((warp) => (
+                <li key={`warp-${warp}`}>
+                  <span className="muted">Warp:</span>{' '}
+                  {renderConnectionTarget(warp)}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       {routeDetail && (
         <>
           <EncounterTable

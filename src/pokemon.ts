@@ -183,6 +183,7 @@ export interface MapConnection {
 export interface LocationInfo {
   mapUrl: string | null
   connections: MapConnection[]
+  warps: string[]
 }
 
 export interface RouteEncounter {
