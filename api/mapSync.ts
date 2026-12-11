@@ -2,7 +2,8 @@
 // storage bucket as <region>/<ROUTE_KEY>.png.
 //   - ROUTE_29 in johto -> File:Johto_Route_29_Map.png (ROUTE_119_SOUTH/NORTH
 //     share the base route's map).
-//   - VIOLET_CITY in johto -> File:Johto_Violet_City_Map.png (same for towns).
+//   - VIOLET_CITY in johto -> File:Johto_Violet_City_Map.png (same for towns
+//     and caves; floors such as UNION_CAVE_B1F share the cave's map).
 //   - Already-uploaded maps are skipped unless `force` is set, and the run
 //     stops at `budgetMs`, so repeated calls finish within a serverless limit.
 import { createHash } from 'node:crypto'
@@ -27,14 +28,19 @@ function fileTitle(region: string, route: string): string | null {
   const name = region.charAt(0).toUpperCase() + region.slice(1)
   const m = route.match(/^ROUTE_(\d+)(?:_(?:NORTH|SOUTH))?$/)
   if (m) return `File:${name}_Route_${m[1]}_Map.png`
-  // Towns and cities: VIOLET_CITY -> File:Johto_Violet_City_Map.png
-  if (/^[A-Z_]+_(?:TOWN|CITY)$/.test(route)) {
-    const words = route
-      .split('_')
-      .map((w) => w.charAt(0) + w.slice(1).toLowerCase())
-    return `File:${name}_${words.join('_')}_Map.png`
-  }
-  return null
+  // Everything else (towns, caves, ...): VIOLET_CITY -> Johto_Violet_City,
+  // UNION_CAVE_B1F -> Johto_Union_Cave (floors share one map).
+  const words = route
+    .replace(/_B?\d+F$/, '')
+    .split('_')
+    .map((w) =>
+      w === 'MT'
+        ? 'Mt.'
+        : w === 'OF' || w === 'THE'
+          ? w.toLowerCase()
+          : w.charAt(0) + w.slice(1).toLowerCase(),
+    )
+  return `File:${name}_${words.join('_')}_Map.png`
 }
 
 // The MediaWiki API answers 403 to server traffic, but the image host serves
