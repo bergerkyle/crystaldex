@@ -43,8 +43,10 @@ const MAP_NAME_OVERRIDES: [RegExp, string][] = [
   [/^BURNED_TOWER_/, 'Brass_Tower'],
   [/^ICE_PATH_/, 'Route_44'],
   [/^SILVER_PASS$/, 'Lake_of_Rage'],
+  [/^MT_CHIMNEY_/, 'Mt_Chimney'],
+  [/^JIRACHI_NEST$/, 'Meteor_Falls'],
   [/^ILEX_(?:WEST|EAST)$/, 'Ilex_Forest'],
-  [/^MOUNT_MORTAR_/, 'Mt._Mortar'],
+  [/^MOUNT_MORTAR_/, 'Mt_Mortar'],
   [/^SILVER_CAVE_/, 'Silver_Cave'],
   [/^DARK_CAVE_/, 'Dark_Cave'],
   [/^DESERT_RUIN_/, 'Desert_Ruins'],
@@ -64,7 +66,7 @@ function fileTitle(region: string, route: string): string | null {
     .split('_')
     .map((w) =>
       w === 'MT'
-        ? 'Mt.'
+        ? 'Mt'
         : w === 'OF' || w === 'THE'
           ? w.toLowerCase()
           : w.charAt(0) + w.slice(1).toLowerCase(),
