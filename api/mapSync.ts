@@ -51,6 +51,17 @@ const MAP_NAME_OVERRIDES: [RegExp, string][] = [
   [/^MOUNT_MORTAR_/, 'Mt_Mortar'],
   [/^SILVER_CAVE_/, 'Mt_Silver'],
   [/^MOUNT_MOON_SQUARE$/, 'Mt_Moon'],
+  [/^BIRCHS_LAB$/, 'Littleroot_Town'],
+  [/^(?:DESERT_SHRINE|REGIROCK_LAIR)$/, 'Desert_Ruins'],
+  [/^MOSSDEEP_(?:SPACE_CENTER|STEVENS_HOUSE)$/, 'Mossdeep_City'],
+  [/^MAUVILLE_GAME_CORNER$/, 'Mauville_City'],
+  [/^METEOR_PEAK$/, 'Meteor_Falls'],
+  [/^REGICE_LAIR$/, 'Route_105'],
+  [/^REGISTEEL_LAIR$/, 'Route_120'],
+  [/^RUSTBORO_DEVON_LAB_UPSTAIRS$/, 'Rustboro_City'],
+  [/^BILLS_FAMILYS_HOUSE$/, 'Goldenrod_City'],
+  [/^ELMS_LAB$/, 'New_Bark_Town'],
+  [/^DRAGON_SHRINE$/, 'Dragons_Den'],
   [/^DARK_CAVE_/, 'Dark_Cave'],
   [/^DESERT_RUIN_/, 'Desert_Ruins'],
   [/^SAFARI_ZONE_(?:SOUTH|EAST|NORTH|WEST)$/, 'Safari_Zone'],
@@ -65,7 +76,7 @@ function fileTitle(region: string, route: string): string | null {
   const override = MAP_NAME_OVERRIDES.find(([re]) => re.test(route))
   if (override) return `File:${name}_${override[1]}_Map.png`
   const words = route
-    .replace(/_B?\d+F$/, '')
+    .replace(/_B?_?\d+_?F$/, '')
     .split('_')
     .map((w) =>
       w === 'MT'
