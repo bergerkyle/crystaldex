@@ -13,6 +13,8 @@ import { MAP_BUCKET, listMapPaths, mapPath } from './locationMaps.js'
 
 const WIKI_FILE_PATH =
   'https://bulbapedia.bulbagarden.net/wiki/Special:FilePath'
+const REPO_RAW =
+  'https://raw.githubusercontent.com/bergerkyle/crystaldex/main'
 const IMAGE_HOST = 'https://archives.bulbagarden.net/media/upload'
 // Bulbapedia rejects anonymous/default agents and hotlinked image requests
 // (403), so identify ourselves and send a same-site Referer.
@@ -125,6 +127,10 @@ export async function syncLocationMaps(
     url: string,
     title: string,
   ): Promise<Buffer | string> => {
+    // Maps committed to the repo take priority (for files Bulbapedia blocks).
+    const file = encodeURIComponent(title.replace(/^File:/, ''))
+    const local = await fetchUrl(`${REPO_RAW}/${file}`, 1)
+    if (typeof local !== 'string') return local
     const direct = await fetchUrl(url)
     if (typeof direct !== 'string') return direct
     // The hashed path misses files stored under an older name; Bulbapedia's
@@ -134,9 +140,12 @@ export async function syncLocationMaps(
     )
     return typeof viaWiki === 'string' ? direct : viaWiki
   }
-  const fetchUrl = async (url: string): Promise<Buffer | string> => {
+  const fetchUrl = async (
+    url: string,
+    attempts = 4,
+  ): Promise<Buffer | string> => {
     let status = 0
-    for (let attempt = 0; attempt < 4; attempt++) {
+    for (let attempt = 0; attempt < attempts; attempt++) {
       if (attempt > 0) await sleep(500 * 2 ** attempt)
       try {
         const res = await fetch(url, { headers: HEADERS })
