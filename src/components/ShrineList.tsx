@@ -34,10 +34,18 @@ function describeService(service: ShrineService): string {
         : `Hidden Power ${type} and shiny`
     }
     case 'invert':
-      return 'Swaps its light and dark colors (or puts them back)'
+      return 'Swap its colors'
     case 'wash':
       return 'Washes it back to its normal colors (removes shiny, blessings and swaps)'
   }
+}
+
+function iconFor(service: ShrineService) {
+  if (service.kind === 'shiny') return { src: '/star.svg', alt: 'Shiny' }
+  if (service.kind === 'invert') return { src: '/rotate.svg', alt: 'Swap' }
+  if (service.kind === 'wash') return { src: '/drip.svg', alt: 'Wash' }
+  const src = service.hpType ? TYPE_ICONS[service.hpType] : null
+  return src ? { src, alt: `${typeName(service.hpType!)} icon` } : null
 }
 
 function paletteFor(service: ShrineService) {
@@ -77,8 +85,7 @@ export function ShrineList({
           <ul className="shrine-services">
             {shrine.services.map((service, index) => {
               const palette = paletteFor(service)
-              const typeIcon =
-                !palette && service.hpType ? TYPE_ICONS[service.hpType] : null
+              const icon = palette ? null : iconFor(service)
               return (
                 <li key={index}>
                   {palette && (
@@ -90,11 +97,11 @@ export function ShrineList({
                       aria-hidden="true"
                     />
                   )}
-                  {typeIcon && (
+                  {icon && (
                     <img
                       className="shrine-swatch shrine-type-icon"
-                      src={typeIcon}
-                      alt={`${typeName(service.hpType!)} icon`}
+                      src={icon.src}
+                      alt={icon.alt}
                       width={20}
                       height={20}
                     />
@@ -119,7 +126,7 @@ export function ShrineList({
                     {service.freeIfAltered && (
                       <span className="muted">
                         {' '}
-                        (free if already shiny, recolored or swapped)
+                        (free if shiny, recolored or swapped)
                       </span>
                     )}
                   </span>
