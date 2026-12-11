@@ -3,6 +3,7 @@ import { buildDeltaReport } from './deltaReport.js'
 import { fetchSaveConstants } from './saveConstants.js'
 import { getLocationInfo } from './locationMaps.js'
 import { syncLocationMaps } from './mapSync.js'
+import { getShrines } from './shrineData.js'
 import {
   getItem,
   getAbout,
@@ -113,6 +114,17 @@ app.get('/api/locations/:region/:route', async (req, res) => {
   } catch (err) {
     res.status(502).json({
       error: err instanceof Error ? err.message : 'Failed to load location',
+    })
+  }
+})
+
+app.get('/api/shrines', async (_req, res) => {
+  try {
+    res.json(await getShrines())
+  } catch (err) {
+    console.error('[shrines] failed:', err instanceof Error ? err.message : err)
+    res.status(502).json({
+      error: err instanceof Error ? err.message : 'Failed to load shrines',
     })
   }
 })

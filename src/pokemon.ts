@@ -180,10 +180,29 @@ export interface MapConnection {
   route: string
 }
 
+export interface ShrineService {
+  kind: 'align' | 'typeColors' | 'shiny' | 'invert' | 'wash'
+  hpType: string | null
+  blessing: string | null
+  legendary: boolean
+  itemKey: string | null
+  money: number | null
+  freeIfAltered: boolean
+}
+
+export interface Shrine {
+  id: string
+  name: string
+  region: string
+  route: string
+  services: ShrineService[]
+}
+
 export interface LocationInfo {
   mapUrl: string | null
   connections: MapConnection[]
   warps: string[]
+  shrines: Shrine[]
 }
 
 export interface RouteEncounter {

@@ -1937,31 +1937,7 @@ a:hover {
   }
 }
 
-@media (max-width: 520px) {
-  .brand {
-    font-size: 20px;
-    gap: 0.25rem;
-  }
-
-  .brand-crystal {
-    width: 15px;
-    height: 27px;
-  }
-
-  .topnav {
-    gap: 0.2rem;
-  }
-
-  .topnav button {
-    padding: 0.2rem 0.25rem;
-    font-size: 14px;
-  }
-  .mobile-nav-launcher {
-    margin-right: 0;
-  }
-}
-
-@media (max-width: 420px) {
+@media (max-width: 860px) {
   .topbar {
     border-bottom: none;
   }
@@ -2001,6 +1977,30 @@ a:hover {
 
   .topnav-about-row button.active {
     background: rgba(90, 162, 255, 0.35);
+  }
+}
+
+@media (max-width: 520px) {
+  .brand {
+    font-size: 20px;
+    gap: 0.25rem;
+  }
+
+  .brand-crystal {
+    width: 15px;
+    height: 27px;
+  }
+
+  .topnav {
+    gap: 0.2rem;
+  }
+
+  .topnav button {
+    padding: 0.2rem 0.25rem;
+    font-size: 14px;
+  }
+  .mobile-nav-launcher {
+    margin-right: 0;
   }
 }
 
@@ -2533,4 +2533,72 @@ a:hover {
   list-style: none;
   display: grid;
   gap: 0.35rem;
+}
+
+/* Shrines */
+.shrine-list {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+}
+
+.shrine-card {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+}
+
+.shrine-name {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.shrine-location {
+  margin: 0.15rem 0 0.5rem;
+}
+
+.shrine-services {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.shrine-services li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.5rem;
+  align-items: start;
+}
+
+.shrine-swatch {
+  width: 14px;
+  height: 14px;
+  margin-top: 0.2rem;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  grid-row: 1 / span 2;
+}
+
+.shrine-services li:not(:has(.shrine-swatch)) {
+  grid-template-columns: 1fr;
+}
+
+.shrine-services li:not(:has(.shrine-swatch)) .shrine-service-text,
+.shrine-services li:not(:has(.shrine-swatch)) .shrine-cost {
+  grid-column: 1;
+}
+
+.shrine-cost {
+  font-size: 0.9em;
+}
+
+.shrines-type-grid {
+  display: grid;
+  gap: 0.25rem 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
 }

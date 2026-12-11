@@ -1,5 +1,6 @@
 import { fetchMapSources, fetchRaw, fetchWildEncounterData } from './parser.js'
 import { getSupabase } from './postgres.js'
+import { getShrines, type Shrine } from './shrineData.js'
 
 export const MAP_BUCKET = 'location-maps'
 const ATTRIBUTES_PATH = 'data/maps/attributes.asm'
@@ -14,6 +15,7 @@ export interface LocationInfo {
   mapUrl: string | null
   connections: MapConnection[]
   warps: string[]
+  shrines: Shrine[]
 }
 
 // Storage path of a location's map image.
@@ -148,10 +150,11 @@ export async function getLocationInfo(
   region: string,
   route: string,
 ): Promise<LocationInfo> {
-  const [graph, paths] = await Promise.all([
+  const [graph, paths, shrines] = await Promise.all([
     getGraph(),
     // A missing bucket just means no maps have been synced yet.
     listMapPaths().catch(() => new Set<string>()),
+    getShrines().catch(() => [] as Shrine[]),
   ])
   const path = mapPath(region, route)
   const key = route.toUpperCase()
@@ -164,5 +167,8 @@ export async function getLocationInfo(
     warps: [...(graph.warps.get(key) ?? [])]
       .filter((w) => !direct.has(w))
       .sort(),
+    shrines: shrines.filter(
+      (s) => s.region === region.toLowerCase() && s.route === key,
+    ),
   }
 }

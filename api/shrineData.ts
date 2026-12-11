@@ -1,0 +1,205 @@
+// Shrines and NPCs that change a Pokémon's Hidden Power type or colors, read
+// from the upstream `monpaletteservice` scripts (see
+// engine/events/mon_palette_service.asm) and the painter in
+// engine/events/paintress.asm.
+import {
+  FIXED_ENCOUNTER_REGION_OVERRIDES,
+  fetchMapSources,
+  fetchRaw,
+  mapNameToRouteToken,
+} from './parser.js'
+
+const MON_COLORS_PATH = 'engine/pokemon/mon_colors.asm'
+const PAINTRESS_PATH = 'engine/events/paintress.asm'
+
+export type ShrineServiceKind =
+  'align' | 'typeColors' | 'shiny' | 'invert' | 'wash'
+
+export interface ShrineService {
+  kind: ShrineServiceKind
+  // Hidden Power type, lowercase (null when the service leaves it alone)
+  hpType: string | null
+  // Blessing palette id (see src/blessings.tsx) the service applies, if any
+  blessing: string | null
+  // Legendary blessing: the shiny colors are a legendary's rather than plain
+  legendary: boolean
+  itemKey: string | null
+  money: number | null
+  // The service is free for a Pokémon that already has altered colors
+  freeIfAltered: boolean
+}
+
+export interface Shrine {
+  id: string
+  name: string
+  region: string
+  route: string
+  services: ShrineService[]
+}
+
+// Script labels that don't read well when split into words.
+const NAME_OVERRIDES: Record<string, string> = {
+  DewfordHallBlackBeltScript: 'Black Belt',
+  IlexEastWaterShrineScript: 'Ilex Forest Shrine',
+  LilyOfferDvService: 'Kimono Girl Lily',
+  MrsPsychic: 'Mrs. Psychic',
+  IcePathHikerScript: 'Hiker',
+  AzaleaBugManiacScript: 'Bug Maniac',
+}
+
+const KIND_BY_CONST: Record<string, ShrineServiceKind> = {
+  MONPAL_ALIGN: 'align',
+  MONPAL_TYPE_COLORS: 'typeColors',
+  MONPAL_SHINY: 'shiny',
+  MONPAL_INVERT: 'invert',
+  MONPAL_WASH: 'wash',
+}
+
+function scriptName(label: string): string {
+  const override = NAME_OVERRIDES[label]
+  if (override) return override
+  return label
+    .replace(/Script$/, '')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .trim()
+}
+
+// HiddenPowerBlessings: type name -> legendary blessing id for the shiny
+// option (types without a legendary give plain shiny colors).
+function parseLegendaryBlessings(source: string): Map<string, string> {
+  const out = new Map<string, string>()
+  const table = source.match(/^HiddenPowerBlessings:([\s\S]*?)assert_table/m)
+  for (const m of table?.[1].matchAll(
+    /^\s*db\s+(\w+)\s*;\s*([A-Za-z]+)\s*$/gm,
+  ) ?? []) {
+    if (m[1] === '0') continue
+    out.set(
+      m[2].toLowerCase(),
+      m[1]
+        .replace(/^MONCOLOR_/, '')
+        .replace(/_/g, '')
+        .toLowerCase(),
+    )
+  }
+  return out
+}
+
+// `.Label:` blocks of monpal_item / monpal_money lines up to monpal_end.
+function parseOptionBlocks(
+  source: string,
+  legendary: Map<string, string>,
+): Map<string, ShrineService[]> {
+  const blocks = new Map<string, ShrineService[]>()
+  for (const block of source.matchAll(
+    /^(\.\w+):\s*\n((?:\s*monpal_(?:item|money)\b.*\n)+)\s*monpal_end/gm,
+  )) {
+    const services: ShrineService[] = []
+    for (const line of block[2].split('\n')) {
+      const m = line.match(
+        /^\s*monpal_(item|money)\s+([A-Z0-9_]+)\s*,\s*HP_TYPE_(\w+)\s*,\s*(MONPAL_\w+)/,
+      )
+      if (!m) continue
+      const kind = KIND_BY_CONST[m[4]]
+      if (!kind) continue
+      const type = m[3].toLowerCase()
+      const usesType = kind !== 'invert' && kind !== 'wash'
+      const legendaryId =
+        kind === 'shiny' ? (legendary.get(type) ?? null) : null
+      services.push({
+        kind,
+        hpType: usesType ? type : null,
+        blessing: kind === 'typeColors' ? type : legendaryId,
+        legendary: legendaryId !== null,
+        itemKey: m[1] === 'item' ? m[2] : null,
+        money: m[1] === 'money' ? Number(m[2]) : null,
+        freeIfAltered: kind === 'invert',
+      })
+    }
+    blocks.set(block[1], services)
+  }
+  return blocks
+}
+
+function mapLocation(path: string): { region: string; route: string } {
+  const segments = path.split('/')
+  const route = mapNameToRouteToken(
+    (segments.at(-1) ?? '').replace(/\.asm$/, ''),
+  )
+  const region =
+    segments.length > 2
+      ? (segments[1] ?? '')
+      : (FIXED_ENCOUNTER_REGION_OVERRIDES[route] ?? '')
+  return { region, route }
+}
+
+async function buildShrines(): Promise<Shrine[]> {
+  const [sources, colors, paintress] = await Promise.all([
+    fetchMapSources(),
+    fetchRaw(MON_COLORS_PATH),
+    fetchRaw(PAINTRESS_PATH),
+  ])
+  const legendary = parseLegendaryBlessings(colors)
+  const shrines: Shrine[] = []
+
+  for (const { path, source } of sources) {
+    if (!source.includes('monpaletteservice')) continue
+    const options = parseOptionBlocks(source, legendary)
+    const { region, route } = mapLocation(path)
+    let label: string | null = null
+    for (const line of source.split('\n')) {
+      const global = line.match(/^([A-Za-z0-9_]+)::?\s*(?:;.*)?$/)
+      if (global) label = global[1]
+      const call = line.match(/^\s*monpaletteservice\s+(\.\w+)/)
+      if (!call || !label) continue
+      const services = options.get(call[1])
+      if (!services?.length) continue
+      shrines.push({
+        id: `${region}:${route}:${label}`,
+        name: scriptName(label),
+        region,
+        route,
+        services,
+      })
+    }
+  }
+
+  // The painter's options are in the engine; her map just calls the script.
+  const paintOptions = parseOptionBlocks(paintress, legendary)
+  const painterServices = [
+    ...(paintOptions.get('.GlowOption') ?? []),
+    ...(paintOptions.get('.SwapOption') ?? []),
+    ...(paintOptions.get('.WashOption') ?? []),
+  ]
+  for (const { path, source } of sources) {
+    const npc = source.match(
+      /^(\w+_(\w+)):\s*\n\s*faceplayer\s*\n\s*opentext\s*\n\s*farsjump PaintressScript/m,
+    )
+    if (!npc || painterServices.length === 0) continue
+    const { region, route } = mapLocation(path)
+    shrines.push({
+      id: `${region}:${route}:${npc[1]}`,
+      name: `${npc[2]} the Painter`,
+      region,
+      route,
+      services: painterServices,
+    })
+  }
+
+  return shrines.sort((a, b) =>
+    `${a.region}/${a.route}`.localeCompare(`${b.region}/${b.route}`),
+  )
+}
+
+let cache: { at: number; promise: Promise<Shrine[]> } | null = null
+const TTL_MS = 10 * 60 * 1000
+
+export function getShrines(): Promise<Shrine[]> {
+  if (!cache || Date.now() - cache.at > TTL_MS) {
+    const promise = buildShrines()
+    promise.catch(() => {
+      if (cache?.promise === promise) cache = null
+    })
+    cache = { at: Date.now(), promise }
+  }
+  return cache.promise
+}

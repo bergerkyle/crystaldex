@@ -10,6 +10,7 @@ import {
   type LocationInfo,
   type RouteEncounter,
 } from '../pokemon'
+import { ShrineList } from '../components/ShrineList'
 import { LocationAutocomplete } from '../components/LocationAutocomplete'
 import { TrainerTable } from '../components/TrainerTable'
 import {
@@ -26,6 +27,7 @@ interface LocationDetailViewProps {
   route: string
   trainers: TrainerListItem[]
   onOpenTrainer: (key: string) => void
+  onOpenItem: (key: string) => void
   allRoutes: RouteEncounter[]
   loading: boolean
   error: string | null
@@ -315,6 +317,7 @@ export function LocationDetailView({
   route,
   trainers,
   onOpenTrainer,
+  onOpenItem,
   allRoutes,
   loading,
   error,
@@ -405,6 +408,16 @@ export function LocationDetailView({
             </ul>
           </section>
         )}
+      {showLocation && locationInfo && locationInfo.shrines.length > 0 && (
+        <section className="move-type-section">
+          <h2 className="route-detail-table-title">Shrines &amp; Services</h2>
+          <ShrineList
+            shrines={locationInfo.shrines}
+            showLocation={false}
+            onOpenItem={onOpenItem}
+          />
+        </section>
+      )}
       {routeDetail && (
         <>
           <EncounterTable

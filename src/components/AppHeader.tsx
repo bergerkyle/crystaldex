@@ -2,11 +2,19 @@ import { useLayoutEffect, useRef } from 'react'
 
 interface AppHeaderProps {
   active:
-    'pokedex' | 'moves' | 'items' | 'locations' | 'trainers' | 'about' | null
+    | 'pokedex'
+    | 'moves'
+    | 'items'
+    | 'shrines'
+    | 'locations'
+    | 'trainers'
+    | 'about'
+    | null
   onNavigateHome: () => void
   onNavigatePokedex: () => void
   onNavigateMoves: () => void
   onNavigateItems: () => void
+  onNavigateShrines: () => void
   onNavigateLocations: () => void
   onNavigateTrainers: () => void
   onNavigateAbout: () => void
@@ -15,7 +23,14 @@ interface AppHeaderProps {
 }
 
 interface NavItem {
-  key: 'pokedex' | 'moves' | 'items' | 'locations' | 'trainers' | 'about'
+  key:
+    | 'pokedex'
+    | 'moves'
+    | 'items'
+    | 'shrines'
+    | 'locations'
+    | 'trainers'
+    | 'about'
   label: string
   onClick: () => void
 }
@@ -26,6 +41,7 @@ export function AppHeader({
   onNavigatePokedex,
   onNavigateMoves,
   onNavigateItems,
+  onNavigateShrines,
   onNavigateLocations,
   onNavigateTrainers,
   onNavigateAbout,
@@ -37,11 +53,12 @@ export function AppHeader({
     { key: 'pokedex', label: 'Pokédex', onClick: onNavigatePokedex },
     { key: 'moves', label: 'Moves', onClick: onNavigateMoves },
     { key: 'items', label: 'Items', onClick: onNavigateItems },
+    { key: 'shrines', label: 'Shrines', onClick: onNavigateShrines },
     { key: 'locations', label: 'Locations', onClick: onNavigateLocations },
     { key: 'trainers', label: 'Trainers', onClick: onNavigateTrainers },
     { key: 'about', label: 'About', onClick: onNavigateAbout },
   ]
-  const secondRowKeys = new Set<NavItem['key']>(['items', 'about'])
+  const secondRowKeys = new Set<NavItem['key']>(['items', 'shrines', 'about'])
   const primaryNavItems = navItems.filter((item) => item.key !== 'about')
   const aboutNavItem = navItems.find((item) => item.key === 'about')
   const secondRowItems = navItems.filter((item) => secondRowKeys.has(item.key))
@@ -108,7 +125,9 @@ export function AppHeader({
               key={item.key}
               className={[
                 active === item.key ? 'active' : '',
-                item.key === 'items' ? 'topnav-items-inline' : '',
+                item.key === 'items' || item.key === 'shrines'
+                  ? 'topnav-items-inline'
+                  : '',
               ]
                 .filter(Boolean)
                 .join(' ')}
