@@ -13,8 +13,7 @@ import { MAP_BUCKET, listMapPaths, mapPath } from './locationMaps.js'
 
 const WIKI_FILE_PATH =
   'https://bulbapedia.bulbagarden.net/wiki/Special:FilePath'
-const REPO_RAW =
-  'https://raw.githubusercontent.com/bergerkyle/crystaldex/main'
+const REPO_RAW = 'https://raw.githubusercontent.com/bergerkyle/crystaldex/main'
 const IMAGE_HOST = 'https://archives.bulbagarden.net/media/upload'
 // Bulbapedia rejects anonymous/default agents and hotlinked image requests
 // (403), so identify ourselves and send a same-site Referer.
@@ -39,7 +38,7 @@ const MAP_NAME_OVERRIDES: [RegExp, string][] = [
   [/^CAVE_OF_ORIGIN/, 'Sootopolis_City'],
   [/^METEOR_TUNNEL_/, 'Meteor_Falls'],
   [/^CINNABAR_VOLCANO$/, 'Route_20'],
-  [/^ZAPDOS_ROOST_CAVE$/, 'Route_10'],
+  [/^ZAPDOS_ROOST(?:_CAVE)?$/, 'Route_10'],
   [/^VERMILION_PORT$/, 'Vermilion_City'],
   [/^OLIVINE_PORT$/, 'Olivine_City'],
   [/^BURNED_TOWER_/, 'Brass_Tower'],
@@ -84,6 +83,26 @@ function imageUrl(title: string): string {
   return `${IMAGE_HOST}/${hash[0]}/${hash.slice(0, 2)}/${encodeURIComponent(file)}`
 }
 
+async function listEncounterLocations(): Promise<
+  { region: string; route: string }[]
+> {
+  const supabase = getSupabase()
+  const found = new Map<string, { region: string; route: string }>()
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase
+      .from('location_encounters')
+      .select('region, route')
+      .eq('method', 'fixed')
+      .order('region')
+      .order('route')
+      .range(from, from + 999)
+    if (error || !data?.length) break
+    for (const r of data) found.set(`${r.region}:${r.route}`, r)
+    if (data.length < 1000) break
+  }
+  return [...found.values()]
+}
+
 async function ensureBucket(): Promise<void> {
   const supabase = getSupabase()
   const { data } = await supabase.storage.getBucket(MAP_BUCKET)
@@ -113,7 +132,15 @@ export async function syncLocationMaps(
   const supabase = getSupabase()
   await ensureBucket()
 
-  const { routes } = await fetchWildEncounterData()
+  const { routes: wildRoutes } = await fetchWildEncounterData()
+  // Fixed encounters (e.g. Zapdos Roost) have pages but no wild data.
+  const routes: { region: string; route: string }[] = [...wildRoutes]
+  const seen = new Set(routes.map((r) => `${r.region}:${r.route}`))
+  for (const r of await listEncounterLocations()) {
+    if (seen.has(`${r.region}:${r.route}`)) continue
+    seen.add(`${r.region}:${r.route}`)
+    routes.push(r)
+  }
   const wanted = routes.flatMap((r) => {
     const title = fileTitle(r.region, r.route)
     return title ? [{ region: r.region, route: r.route, title }] : []
