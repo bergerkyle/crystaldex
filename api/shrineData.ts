@@ -89,8 +89,9 @@ function parseLegendaryBlessings(source: string): Map<string, string> {
 function parseOptionBlocks(
   source: string,
   legendary: Map<string, string>,
-): Map<string, ShrineService[]> {
-  const blocks = new Map<string, ShrineService[]>()
+): { label: string; index: number; services: ShrineService[] }[] {
+  const blocks: { label: string; index: number; services: ShrineService[] }[] =
+    []
   for (const block of source.matchAll(
     /^(\.\w+):\s*\n((?:\s*monpal_(?:item|money)\b.*\n)+)\s*monpal_end/gm,
   )) {
@@ -116,7 +117,7 @@ function parseOptionBlocks(
         freeIfAltered: kind === 'invert',
       })
     }
-    blocks.set(block[1], services)
+    blocks.push({ label: block[1], index: block.index ?? 0, services })
   }
   return blocks
 }
@@ -147,12 +148,18 @@ async function buildShrines(): Promise<Shrine[]> {
     const options = parseOptionBlocks(source, legendary)
     const { region, route } = mapLocation(path)
     let label: string | null = null
+    let offset = 0
     for (const line of source.split('\n')) {
+      const lineStart = offset
+      offset += line.length + 1
       const global = line.match(/^([A-Za-z0-9_]+)::?\s*(?:;.*)?$/)
       if (global) label = global[1]
       const call = line.match(/^\s*monpaletteservice\s+(\.\w+)/)
       if (!call || !label) continue
-      const services = options.get(call[1])
+      // Local labels repeat between NPCs: take the block after this call.
+      const services = options.find(
+        (o) => o.label === call[1] && o.index > lineStart,
+      )?.services
       if (!services?.length) continue
       shrines.push({
         id: `${region}:${route}:${label}`,
@@ -167,9 +174,9 @@ async function buildShrines(): Promise<Shrine[]> {
   // The painter's options are in the engine; her map just calls the script.
   const paintOptions = parseOptionBlocks(paintress, legendary)
   const painterServices = [
-    ...(paintOptions.get('.GlowOption') ?? []),
-    ...(paintOptions.get('.SwapOption') ?? []),
-    ...(paintOptions.get('.WashOption') ?? []),
+    ...(paintOptions.find((o) => o.label === '.GlowOption')?.services ?? []),
+    ...(paintOptions.find((o) => o.label === '.SwapOption')?.services ?? []),
+    ...(paintOptions.find((o) => o.label === '.WashOption')?.services ?? []),
   ]
   for (const { path, source } of sources) {
     const npc = source.match(
