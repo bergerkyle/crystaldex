@@ -7,8 +7,10 @@ import {
   type FishingRod,
   type HeadbuttTree,
   type EncounterRate,
+  type LocationInfo,
   type RouteEncounter,
 } from '../pokemon'
+import { ShrineList } from '../components/ShrineList'
 import { LocationAutocomplete } from '../components/LocationAutocomplete'
 import { TrainerTable } from '../components/TrainerTable'
 import {
@@ -20,10 +22,12 @@ import { FIGHTING_TM_ICON, NORMAL_TM_ICON } from '../itemCategories'
 
 interface LocationDetailViewProps {
   routeDetail: RouteEncounter | null
+  locationInfo: LocationInfo | null
   region: string
   route: string
   trainers: TrainerListItem[]
   onOpenTrainer: (key: string) => void
+  onOpenItem: (key: string) => void
   allRoutes: RouteEncounter[]
   loading: boolean
   error: string | null
@@ -308,10 +312,12 @@ function EncounterTable({
 
 export function LocationDetailView({
   routeDetail,
+  locationInfo,
   region,
   route,
   trainers,
   onOpenTrainer,
+  onOpenItem,
   allRoutes,
   loading,
   error,
@@ -328,6 +334,24 @@ export function LocationDetailView({
     ),
   )
   const showLocation = routeDetail || locationTrainers.length > 0
+
+  const renderConnectionTarget = (key: string) => {
+    const target =
+      allRoutes.find(
+        (r) =>
+          r.route === key && r.region.toLowerCase() === region.toLowerCase(),
+      ) ?? allRoutes.find((r) => r.route === key)
+    if (!target) return formatLocation(key)
+    return (
+      <button
+        type="button"
+        className="move-table-link"
+        onClick={() => onOpenLocation(target.region, target.route)}
+      >
+        {formatLocation(key)}
+      </button>
+    )
+  }
 
   return (
     <div className="encounters-page">
@@ -349,6 +373,50 @@ export function LocationDetailView({
             {formatLocation(route)}
           </h1>
         </>
+      )}
+      {showLocation && locationInfo?.mapUrl && (
+        <img
+          className="location-map"
+          src={locationInfo.mapUrl}
+          alt={`Map of ${formatLocation(route)}`}
+          loading="lazy"
+        />
+      )}
+      {showLocation &&
+        locationInfo &&
+        (locationInfo.connections.length > 0 ||
+          locationInfo.warps.length > 0) && (
+          <section className="move-type-section">
+            <h2 className="route-detail-table-title">Connections</h2>
+            <ul className="location-connections">
+              {locationInfo.connections.map((connection) => (
+                <li key={`${connection.direction}-${connection.route}`}>
+                  <span className="muted">
+                    {connection.direction.charAt(0).toUpperCase() +
+                      connection.direction.slice(1)}
+                    :
+                  </span>{' '}
+                  {renderConnectionTarget(connection.route)}
+                </li>
+              ))}
+              {locationInfo.warps.map((warp) => (
+                <li key={`warp-${warp}`}>
+                  <span className="muted">Warp:</span>{' '}
+                  {renderConnectionTarget(warp)}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      {showLocation && locationInfo && locationInfo.shrines.length > 0 && (
+        <section className="move-type-section">
+          <h2 className="route-detail-table-title">Shrines &amp; Services</h2>
+          <ShrineList
+            shrines={locationInfo.shrines}
+            showLocation={false}
+            onOpenItem={onOpenItem}
+          />
+        </section>
       )}
       {routeDetail && (
         <>

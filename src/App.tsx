@@ -3,6 +3,7 @@ import { AppHeader } from './components/AppHeader'
 import { AboutView } from './views/AboutView'
 import { SaveEditorView } from './views/SaveEditorView'
 import { ItemDetailView } from './views/ItemDetailView'
+import { ShrinesView } from './views/ShrinesView'
 import { ItemsView } from './views/ItemsView'
 import { LocationDetailView } from './views/LocationDetailView'
 import { LocationsLayout } from './views/LocationsLayout'
@@ -19,11 +20,13 @@ import {
 } from './trainers'
 import {
   type ItemDetail,
+  type LocationInfo,
   type ItemListItem,
   type MoveCatalogItem,
   type PokemonDetail,
   type PokemonListItem,
   type RouteEncounter,
+  type Shrine,
 } from './pokemon'
 
 type Route =
@@ -32,6 +35,7 @@ type Route =
   | { view: 'move'; key: string }
   | { view: 'items' }
   | { view: 'item'; key: string }
+  | { view: 'shrines' }
   | { view: 'locations' }
   | { view: 'location'; region: string; route: string }
   | { view: 'trainers' }
@@ -72,6 +76,7 @@ function parseRoute(pathname: string, search: string): Route {
     if (itemFromQuery) return { view: 'item', key: itemFromQuery.toUpperCase() }
     return { view: 'items' }
   }
+  if (pathname === '/shrines') return { view: 'shrines' }
   if (pathname.startsWith('/trainers/')) {
     const parts = pathname
       .slice('/trainers/'.length)
@@ -131,6 +136,7 @@ function routePath(route: Route): string {
   if (route.view === 'moves') return '/moves'
   if (route.view === 'move')
     return `/moves/${encodeURIComponent(route.key.toUpperCase())}`
+  if (route.view === 'shrines') return '/shrines'
   if (route.view === 'items') return '/items'
   if (route.view === 'item')
     return `/items/${encodeURIComponent(route.key.toUpperCase())}`
@@ -196,6 +202,10 @@ export default function App() {
   >(null)
   const [loadingEncounterRoutes, setLoadingEncounterRoutes] = useState(false)
   const [locationFilter, setLocationFilter] = useState('')
+  const [shrines, setShrines] = useState<Shrine[]>([])
+  const [shrinesError, setShrinesError] = useState<string | null>(null)
+  const [loadingShrines, setLoadingShrines] = useState(false)
+  const [locationInfo, setLocationInfo] = useState<LocationInfo | null>(null)
   const [mobileLocationsSidebarOpen, setMobileLocationsSidebarOpen] =
     useState(false)
 
@@ -368,7 +378,9 @@ export default function App() {
 
   useEffect(() => {
     if (
-      (route.view !== 'locations' && route.view !== 'location') ||
+      (route.view !== 'locations' &&
+        route.view !== 'location' &&
+        route.view !== 'shrines') ||
       encounterRoutes.length > 0 ||
       loadingEncounterRoutes
     )
@@ -389,6 +401,39 @@ export default function App() {
       )
       .finally(() => setLoadingEncounterRoutes(false))
   }, [route.view, encounterRoutes.length, loadingEncounterRoutes])
+
+  useEffect(() => {
+    if (route.view !== 'shrines' || shrines.length > 0 || loadingShrines) return
+    setLoadingShrines(true)
+    setShrinesError(null)
+    fetch('/api/shrines')
+      .then((res) => {
+        if (!res.ok) throw new Error(`Failed to load shrines (${res.status})`)
+        return res.json() as Promise<Shrine[]>
+      })
+      .then(setShrines)
+      .catch((err: unknown) =>
+        setShrinesError(err instanceof Error ? err.message : 'Unknown error'),
+      )
+      .finally(() => setLoadingShrines(false))
+  }, [route.view, shrines.length, loadingShrines])
+
+  const locationKey =
+    route.view === 'location' ? `${route.region}/${route.route}` : null
+  useEffect(() => {
+    setLocationInfo(null)
+    if (!locationKey) return
+    let cancelled = false
+    fetch(`/api/locations/${locationKey}`)
+      .then((res) => (res.ok ? (res.json() as Promise<LocationInfo>) : null))
+      .then((info) => {
+        if (!cancelled) setLocationInfo(info)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [locationKey])
 
   const needsTrainerList =
     route.view === 'trainers' ||
@@ -485,7 +530,9 @@ export default function App() {
                   ? 'trainers'
                   : route.view === 'items' || route.view === 'item'
                     ? 'items'
-                    : route.view === 'locations' || route.view === 'location'
+                    : route.view === 'shrines'
+                      ? 'shrines'
+                      : route.view === 'locations' || route.view === 'location'
                       ? 'locations'
                       : 'moves'
         }
@@ -493,6 +540,7 @@ export default function App() {
         onNavigatePokedex={() => navigate({ view: 'pokedex' })}
         onNavigateMoves={() => navigate({ view: 'moves' })}
         onNavigateItems={() => navigate({ view: 'items' })}
+        onNavigateShrines={() => navigate({ view: 'shrines' })}
         onNavigateLocations={() => navigate({ view: 'locations' })}
         onNavigateTrainers={() => navigate({ view: 'trainers' })}
         onNavigateAbout={() => navigate({ view: 'about' })}
@@ -634,6 +682,18 @@ export default function App() {
           />
         </ItemsView>
       )}
+      {route.view === 'shrines' && (
+        <ShrinesView
+          shrines={shrines}
+          loading={loadingShrines}
+          error={shrinesError}
+          routes={encounterRoutes}
+          onOpenLocation={(region, routeName) =>
+            navigate({ view: 'location', region, route: routeName })
+          }
+          onOpenItem={(key) => navigate({ view: 'item', key })}
+        />
+      )}
       {route.view === 'trainers' && (
         <TrainersView
           trainers={trainerList}
@@ -708,6 +768,8 @@ export default function App() {
               route={route.route}
               trainers={trainerList}
               onOpenTrainer={(key) => navigate({ view: 'trainer', key })}
+              onOpenItem={(key) => navigate({ view: 'item', key })}
+              locationInfo={locationInfo}
               routeDetail={
                 encounterRoutes.find(
                   (routeEntry) =>
