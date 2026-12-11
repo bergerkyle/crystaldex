@@ -1341,10 +1341,13 @@ export async function fetchWildEncounterData(): Promise<WildEncounterData> {
     const treeMonSets = parseTreeMonSets(treeMonsSource)
     const mapRegions = mapRegionsFromTree(tree)
     const regionsForMap = (route: string): Set<string> => {
+      // The wild encounter files are authoritative for a route's region; the
+      // map directory is only a fallback (upstream files ViridianForest.asm
+      // under maps/hoenn).
+      const wildRegions = routeRegions.get(route)
+      if (wildRegions && wildRegions.size > 0) return wildRegions
       const mapRegion = mapRegions.get(route)
-      return mapRegion
-        ? new Set([mapRegion])
-        : (routeRegions.get(route) ?? new Set<string>())
+      return mapRegion ? new Set([mapRegion]) : new Set<string>()
     }
     for (const { route, set } of parseTreeMonMaps(
       treeMonMapsSource,
