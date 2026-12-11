@@ -5,6 +5,7 @@ import {
   type ShrineService,
 } from '../pokemon'
 import { BLESSINGS } from '../blessings'
+import { TYPE_ICONS } from '../views/moveMeta'
 
 interface ShrineListProps {
   shrines: Shrine[]
@@ -76,6 +77,8 @@ export function ShrineList({
           <ul className="shrine-services">
             {shrine.services.map((service, index) => {
               const palette = paletteFor(service)
+              const typeIcon =
+                !palette && service.hpType ? TYPE_ICONS[service.hpType] : null
               return (
                 <li key={index}>
                   {palette && (
@@ -85,6 +88,15 @@ export function ShrineList({
                         background: `linear-gradient(135deg, ${palette.color1} 50%, ${palette.color2} 50%)`,
                       }}
                       aria-hidden="true"
+                    />
+                  )}
+                  {typeIcon && (
+                    <img
+                      className="shrine-swatch shrine-type-icon"
+                      src={typeIcon}
+                      alt={`${typeName(service.hpType!)} icon`}
+                      width={20}
+                      height={20}
                     />
                   )}
                   <span className="shrine-service-text">
