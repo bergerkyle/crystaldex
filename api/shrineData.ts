@@ -191,8 +191,37 @@ async function buildShrines(): Promise<Shrine[]> {
   )
 }
 
+// Indoor shrine maps are shown on the town they are in.
+const SHRINE_LOCATION_OVERRIDES: Record<string, string> = {
+  'johto:DANCE_THEATER': 'ECRUTEAK_CITY',
+  'hoenn:DEWFORD_HALL': 'DEWFORD_TOWN',
+  'hoenn:LILYCOVE_PAINT_HOUSE': 'LILYCOVE_CITY',
+  'kanto:CELADON_GAME_CORNER': 'CELADON_CITY',
+  'kanto:MR_PSYCHICS_HOUSE': 'SAFFRON_CITY',
+  'kanto:SOUL_HOUSE': 'LAVENDER_TOWN',
+}
+
+// Locations that get a page even though they have no encounters, because a
+// shrine links to them (or, for the towns, is shown on them).
+export const EXTRA_LOCATIONS: { region: string; route: string }[] = [
+  { region: 'kanto', route: 'POWER_PLANT' },
+  { region: 'kanto', route: 'MOUNT_MOON_SQUARE' },
+  { region: 'johto', route: 'ICE_PATH_B3F' },
+  { region: 'johto', route: 'ECRUTEAK_CITY' },
+  { region: 'hoenn', route: 'DEWFORD_TOWN' },
+  { region: 'hoenn', route: 'LILYCOVE_CITY' },
+  { region: 'kanto', route: 'CELADON_CITY' },
+  { region: 'kanto', route: 'SAFFRON_CITY' },
+  { region: 'kanto', route: 'LAVENDER_TOWN' },
+]
+
 const META_KEY = 'shrines_json'
 let cache: Shrine[] | null = null
+
+function relocate(shrine: Shrine): Shrine {
+  const route = SHRINE_LOCATION_OVERRIDES[`${shrine.region}:${shrine.route}`]
+  return route ? { ...shrine, route } : shrine
+}
 
 // Parses upstream and saves the result in sync_meta; called by the data sync.
 export async function syncShrines(): Promise<number> {
@@ -201,7 +230,7 @@ export async function syncShrines(): Promise<number> {
     .from('sync_meta')
     .upsert({ key: META_KEY, value: JSON.stringify(shrines) })
   if (error) throw new Error(`Save shrines failed: ${error.message}`)
-  cache = shrines
+  cache = shrines.map(relocate)
   return shrines.length
 }
 
@@ -215,7 +244,7 @@ export async function getShrines(): Promise<Shrine[]> {
     .eq('key', META_KEY)
     .maybeSingle()
   if (data?.value) {
-    cache = JSON.parse(data.value) as Shrine[]
+    cache = (JSON.parse(data.value) as Shrine[]).map(relocate)
     return cache
   }
   await syncShrines()

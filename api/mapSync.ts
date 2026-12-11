@@ -9,6 +9,7 @@
 import { createHash } from 'node:crypto'
 import { fetchWildEncounterData } from './parser.js'
 import { getSupabase } from './postgres.js'
+import { EXTRA_LOCATIONS } from './shrineData.js'
 import { MAP_BUCKET, listMapPaths, mapPath } from './locationMaps.js'
 
 const WIKI_FILE_PATH =
@@ -49,6 +50,7 @@ const MAP_NAME_OVERRIDES: [RegExp, string][] = [
   [/^ILEX_(?:WEST|EAST)$/, 'Ilex_Forest'],
   [/^MOUNT_MORTAR_/, 'Mt_Mortar'],
   [/^SILVER_CAVE_/, 'Mt_Silver'],
+  [/^MOUNT_MOON_SQUARE$/, 'Mt_Moon'],
   [/^DARK_CAVE_/, 'Dark_Cave'],
   [/^DESERT_RUIN_/, 'Desert_Ruins'],
   [/^SAFARI_ZONE_(?:SOUTH|EAST|NORTH|WEST)$/, 'Safari_Zone'],
@@ -137,6 +139,11 @@ export async function syncLocationMaps(
   const routes: { region: string; route: string }[] = [...wildRoutes]
   const seen = new Set(routes.map((r) => `${r.region}:${r.route}`))
   for (const r of await listEncounterLocations()) {
+    if (seen.has(`${r.region}:${r.route}`)) continue
+    seen.add(`${r.region}:${r.route}`)
+    routes.push(r)
+  }
+  for (const r of EXTRA_LOCATIONS) {
     if (seen.has(`${r.region}:${r.route}`)) continue
     seen.add(`${r.region}:${r.route}`)
     routes.push(r)

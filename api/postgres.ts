@@ -1,7 +1,7 @@
 // All Supabase database operations: sync and per-endpoint query functions.
 
 import { execSync } from 'node:child_process'
-import { syncShrines } from './shrineData.js'
+import { EXTRA_LOCATIONS, syncShrines } from './shrineData.js'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import {
   type AbilityDef,
@@ -1279,6 +1279,21 @@ export async function listEncounterRoutes(): Promise<EncounterRoute[]> {
     }
 
     routesByKey.set(key, existing)
+  }
+
+  for (const { region, route } of EXTRA_LOCATIONS) {
+    const key = `${region}:${route}`
+    if (routesByKey.has(key)) continue
+    routesByKey.set(key, {
+      region,
+      route,
+      grass: [],
+      water: [],
+      fishing: [],
+      fixed: [],
+      headbutt: [],
+      rockSmash: [],
+    })
   }
 
   return [...routesByKey.values()]
