@@ -20,7 +20,8 @@ const HEADERS = {
   Referer: 'https://bulbapedia.bulbagarden.net/',
   Accept: 'application/json,image/png,image/*;q=0.8,*/*;q=0.5',
 }
-const CONCURRENCY = 8
+const CONCURRENCY = 4
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 function fileTitle(region: string, route: string): string | null {
   const name = region.charAt(0).toUpperCase() + region.slice(1)
@@ -81,17 +82,28 @@ export async function syncLocationMaps(
   const existing = force ? new Set<string>() : await listMapPaths(true)
   const todo = wanted.filter((w) => !existing.has(mapPath(w.region, w.route)))
 
+  // Bulbapedia sometimes answers the first burst of requests with 403/429,
+  // so retry with a growing delay.
+  const fetchImage = async (url: string): Promise<Buffer | string> => {
+    let status = 0
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (attempt > 0) await sleep(500 * 2 ** attempt)
+      try {
+        const res = await fetch(url, { headers: HEADERS })
+        if (res.ok) return Buffer.from(await res.arrayBuffer())
+        status = res.status
+        if (status === 404) break
+      } catch (err) {
+        return `download failed: ${String(err)}`
+      }
+    }
+    return `download failed: HTTP ${status}`
+  }
   const downloads = new Map<string, Promise<Buffer | string>>()
   const download = (url: string) => {
     let pending = downloads.get(url)
     if (!pending) {
-      pending = fetch(url, { headers: HEADERS })
-        .then(async (res) =>
-          res.ok
-            ? Buffer.from(await res.arrayBuffer())
-            : `download failed: HTTP ${res.status}`,
-        )
-        .catch((err: unknown) => `download failed: ${String(err)}`)
+      pending = fetchImage(url)
       downloads.set(url, pending)
     }
     return pending
