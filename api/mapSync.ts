@@ -26,12 +26,23 @@ const HEADERS = {
 const CONCURRENCY = 4
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-// Locations whose Bulbapedia map covers several upstream maps, or is named
-// differently (Tin Tower is Bell Tower in later games).
+// Locations whose Bulbapedia map covers several upstream maps, is named
+// differently (Tin Tower is Bell Tower in later games), or has no map of its
+// own, so the nearby outdoor map is used instead.
 const MAP_NAME_OVERRIDES: [RegExp, string][] = [
   [/^WHIRL_ISLAND_/, 'Whirl_Islands'],
   [/^TIN_TOWER_/, 'Bell_Tower'],
   [/^RUINS_OF_ALPH_/, 'Ruins_of_Alph'],
+  [/^LAVARIDGE_DESERT$/, 'Route_111'],
+  [/^CAVE_OF_ORIGIN/, 'Sootopolis_City'],
+  [/^METEOR_TUNNEL_/, 'Meteor_Falls'],
+  [/^CINNABAR_VOLCANO$/, 'Route_20'],
+  [/^ZAPDOS_ROOST_CAVE$/, 'Route_10'],
+  [/^VERMILION_PORT$/, 'Vermilion_City'],
+  [/^OLIVINE_PORT$/, 'Olivine_City'],
+  [/^BURNED_TOWER_/, 'Brass_Tower'],
+  [/^ICE_PATH_/, 'Route_44'],
+  [/^SILVER_PASS$/, 'Lake_of_Rage'],
   [/^ILEX_(?:WEST|EAST)$/, 'Ilex_Forest'],
   [/^MOUNT_MORTAR_/, 'Mt._Mortar'],
   [/^SILVER_CAVE_/, 'Silver_Cave'],
