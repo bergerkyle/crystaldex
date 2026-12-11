@@ -8,6 +8,7 @@ import {
   fetchRaw,
   mapNameToRouteToken,
 } from './parser.js'
+import { getSupabase } from './postgres.js'
 
 const MON_COLORS_PATH = 'engine/pokemon/mon_colors.asm'
 const PAINTRESS_PATH = 'engine/events/paintress.asm'
@@ -190,16 +191,33 @@ async function buildShrines(): Promise<Shrine[]> {
   )
 }
 
-let cache: { at: number; promise: Promise<Shrine[]> } | null = null
-const TTL_MS = 10 * 60 * 1000
+const META_KEY = 'shrines_json'
+let cache: Shrine[] | null = null
 
-export function getShrines(): Promise<Shrine[]> {
-  if (!cache || Date.now() - cache.at > TTL_MS) {
-    const promise = buildShrines()
-    promise.catch(() => {
-      if (cache?.promise === promise) cache = null
-    })
-    cache = { at: Date.now(), promise }
+// Parses upstream and saves the result in sync_meta; called by the data sync.
+export async function syncShrines(): Promise<number> {
+  const shrines = await buildShrines()
+  const { error } = await getSupabase()
+    .from('sync_meta')
+    .upsert({ key: META_KEY, value: JSON.stringify(shrines) })
+  if (error) throw new Error(`Save shrines failed: ${error.message}`)
+  cache = shrines
+  return shrines.length
+}
+
+// Served from memory, then the database. Only parses upstream if the sync
+// hasn't stored anything yet.
+export async function getShrines(): Promise<Shrine[]> {
+  if (cache) return cache
+  const { data } = await getSupabase()
+    .from('sync_meta')
+    .select('value')
+    .eq('key', META_KEY)
+    .maybeSingle()
+  if (data?.value) {
+    cache = JSON.parse(data.value) as Shrine[]
+    return cache
   }
-  return cache.promise
+  await syncShrines()
+  return cache!
 }

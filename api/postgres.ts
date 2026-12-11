@@ -1,6 +1,7 @@
 // All Supabase database operations: sync and per-endpoint query functions.
 
 import { execSync } from 'node:child_process'
+import { syncShrines } from './shrineData.js'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import {
   type AbilityDef,
@@ -689,6 +690,12 @@ export async function syncDatabase(): Promise<{
     if (error) throw new Error(`Insert trainers failed: ${error.message}`)
   }
   console.log(`[sync] inserted trainers: ${trainerRows.length}`)
+
+  try {
+    console.log(`[sync] stored shrines: ${await syncShrines()}`)
+  } catch (err) {
+    console.error('[sync] shrines failed:', err)
+  }
 
   const durationMs = Date.now() - syncStartedAt
   console.log(`[sync] complete in ${durationMs}ms`)
@@ -1443,7 +1450,7 @@ export async function listTrainers(): Promise<TrainerListItem[]> {
       locations: row.locations,
       picUrl: row.pic_url,
       spriteUrl: row.sprite_url,
-        double: row.double,
+      double: row.double,
       partySize: row.normal_team.randomCount ?? row.normal_team.mons.length,
       variantCount: variantCounts.get(row.group_key) ?? 1,
     }))
