@@ -24,12 +24,23 @@ const HEADERS = {
 const CONCURRENCY = 4
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
+// Locations whose Bulbapedia map covers several upstream maps, or is named
+// differently (Tin Tower is Bell Tower in later games).
+const MAP_NAME_OVERRIDES: [RegExp, string][] = [
+  [/^WHIRL_ISLAND_/, 'Whirl_Islands'],
+  [/^TIN_TOWER_/, 'Bell_Tower'],
+  [/^RUINS_OF_ALPH_/, 'Ruins_of_Alph'],
+  [/^SAFARI_ZONE_(?:SOUTH|EAST|NORTH|WEST)$/, 'Safari_Zone'],
+]
+
 function fileTitle(region: string, route: string): string | null {
   const name = region.charAt(0).toUpperCase() + region.slice(1)
   const m = route.match(/^ROUTE_(\d+)(?:_(?:NORTH|SOUTH))?$/)
   if (m) return `File:${name}_Route_${m[1]}_Map.png`
   // Everything else (towns, caves, ...): VIOLET_CITY -> Johto_Violet_City,
   // UNION_CAVE_B1F -> Johto_Union_Cave (floors share one map).
+  const override = MAP_NAME_OVERRIDES.find(([re]) => re.test(route))
+  if (override) return `File:${name}_${override[1]}_Map.png`
   const words = route
     .replace(/_B?\d+F$/, '')
     .split('_')
