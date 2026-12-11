@@ -11,6 +11,8 @@ import { fetchWildEncounterData } from './parser.js'
 import { getSupabase } from './postgres.js'
 import { MAP_BUCKET, listMapPaths, mapPath } from './locationMaps.js'
 
+const WIKI_FILE_PATH =
+  'https://bulbapedia.bulbagarden.net/wiki/Special:FilePath'
 const IMAGE_HOST = 'https://archives.bulbagarden.net/media/upload'
 // Bulbapedia rejects anonymous/default agents and hotlinked image requests
 // (403), so identify ourselves and send a same-site Referer.
@@ -30,6 +32,11 @@ const MAP_NAME_OVERRIDES: [RegExp, string][] = [
   [/^WHIRL_ISLAND_/, 'Whirl_Islands'],
   [/^TIN_TOWER_/, 'Bell_Tower'],
   [/^RUINS_OF_ALPH_/, 'Ruins_of_Alph'],
+  [/^ILEX_(?:WEST|EAST)$/, 'Ilex_Forest'],
+  [/^MOUNT_MORTAR_/, 'Mt._Mortar'],
+  [/^SILVER_CAVE_/, 'Silver_Cave'],
+  [/^DARK_CAVE_/, 'Dark_Cave'],
+  [/^DESERT_RUIN_/, 'Desert_Ruins'],
   [/^SAFARI_ZONE_(?:SOUTH|EAST|NORTH|WEST)$/, 'Safari_Zone'],
 ]
 
@@ -101,7 +108,20 @@ export async function syncLocationMaps(
 
   // Bulbapedia sometimes answers the first burst of requests with 403/429,
   // so retry with a growing delay.
-  const fetchImage = async (url: string): Promise<Buffer | string> => {
+  const fetchImage = async (
+    url: string,
+    title: string,
+  ): Promise<Buffer | string> => {
+    const direct = await fetchUrl(url)
+    if (typeof direct !== 'string') return direct
+    // The hashed path misses files stored under an older name; Bulbapedia's
+    // own redirect resolves those.
+    const viaWiki = await fetchUrl(
+      `${WIKI_FILE_PATH}/${encodeURIComponent(title.replace(/^File:/, ''))}`,
+    )
+    return typeof viaWiki === 'string' ? direct : viaWiki
+  }
+  const fetchUrl = async (url: string): Promise<Buffer | string> => {
     let status = 0
     for (let attempt = 0; attempt < 4; attempt++) {
       if (attempt > 0) await sleep(500 * 2 ** attempt)
@@ -117,10 +137,10 @@ export async function syncLocationMaps(
     return `download failed: HTTP ${status}`
   }
   const downloads = new Map<string, Promise<Buffer | string>>()
-  const download = (url: string) => {
+  const download = (url: string, title: string) => {
     let pending = downloads.get(url)
     if (!pending) {
-      pending = fetchImage(url)
+      pending = fetchImage(url, title)
       downloads.set(url, pending)
     }
     return pending
@@ -139,7 +159,7 @@ export async function syncLocationMaps(
       }
       const { region, route, title } = todo[next++]
       const url = imageUrl(title)
-      const bytes = await download(url)
+      const bytes = await download(url, title)
       if (typeof bytes === 'string') {
         missing.push(`${region}:${route} (${title}: ${bytes})`)
         continue
