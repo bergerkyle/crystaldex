@@ -24,14 +24,14 @@ function describeService(service: ShrineService): string {
   const type = service.hpType ? typeName(service.hpType) : ''
   switch (service.kind) {
     case 'align':
-      return `Hidden Power becomes ${type} (colors unchanged)`
+      return `Hidden Power ${type}`
     case 'typeColors':
-      return `${type} Blessing: Hidden Power becomes ${type} and it gets ${type}-type colors`
+      return `Hidden Power ${type} and ${type} recolor`
     case 'shiny': {
       const blessing = BLESSINGS.find((b) => b.id === service.blessing)
       return service.legendary && blessing
-        ? `${blessing.label}: shiny with legendary colors, Hidden Power becomes ${type}`
-        : `Makes it shiny, Hidden Power becomes ${type}`
+        ? `Hidden Power ${type} and ${blessing.label.replace(/['’]s Blessing$/, '')} recolor`
+        : `Hidden Power ${type} and shiny`
     }
     case 'invert':
       return 'Swaps its light and dark colors (or puts them back)'
