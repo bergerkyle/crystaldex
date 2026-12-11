@@ -47,7 +47,7 @@ const MAP_NAME_OVERRIDES: [RegExp, string][] = [
   [/^JIRACHI_NEST$/, 'Meteor_Falls'],
   [/^ILEX_(?:WEST|EAST)$/, 'Ilex_Forest'],
   [/^MOUNT_MORTAR_/, 'Mt_Mortar'],
-  [/^SILVER_CAVE_/, 'Silver_Cave'],
+  [/^SILVER_CAVE_/, 'Mt_Silver'],
   [/^DARK_CAVE_/, 'Dark_Cave'],
   [/^DESERT_RUIN_/, 'Desert_Ruins'],
   [/^SAFARI_ZONE_(?:SOUTH|EAST|NORTH|WEST)$/, 'Safari_Zone'],
