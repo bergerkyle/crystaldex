@@ -593,9 +593,11 @@ export function PokemonDetailView({
                 ({ multiplier, types }) => (
                   <div className="type-defense-row" key={multiplier}>
                     <DefenseMultiplier multiplier={multiplier} />
-                    {types.map((t) => (
-                      <TypeMetaChip key={t} type={t} />
-                    ))}
+                    <span className="type-matchup-chips">
+                      {types.map((t) => (
+                        <TypeMetaChip key={t} type={t} />
+                      ))}
+                    </span>
                   </div>
                 ),
               )}
