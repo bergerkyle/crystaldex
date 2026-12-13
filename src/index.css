@@ -2744,3 +2744,8 @@ a:hover {
   min-width: 0;
   white-space: normal;
 }
+
+.type-matchups > p.muted,
+.type-defenses-section > p.muted {
+  margin: 0 0 0.4rem;
+}

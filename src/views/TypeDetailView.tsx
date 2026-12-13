@@ -145,6 +145,7 @@ export function TypeDetailView({
         </div>
 
         <section className="type-matchups">
+          <h3 className="route-detail-table-title">Type Effectiveness</h3>
           <p className="muted">
             The effectiveness of {formatConstant(type)} moves on others
           </p>
