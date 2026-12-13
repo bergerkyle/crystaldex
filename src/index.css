@@ -757,16 +757,20 @@ a:hover {
 }
 .moves-page .move-table th:nth-child(4),
 .moves-page .move-table td:nth-child(4) {
-  width: 3rem;
+  width: auto;
   min-width: 3rem;
   white-space: nowrap;
 }
 
 .moves-page .move-table th:nth-child(3),
-.moves-page .move-table td:nth-child(3),
+.moves-page .move-table td:nth-child(3) {
+  width: 16%;
+}
+
 .moves-page .move-table th:nth-child(5),
 .moves-page .move-table td:nth-child(5) {
-  width: 16%;
+  width: 3.5rem;
+  min-width: 3.5rem;
 }
 
 .moves-page .sort-btn {
