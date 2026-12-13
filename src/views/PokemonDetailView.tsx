@@ -586,7 +586,7 @@ export function PokemonDetailView({
           <section className="type-defenses-section">
             <p className="muted">
               The effectiveness of each type on{' '}
-              {formatName(detail.name, detail.region, allNames)}
+              <strong>{formatName(detail.name, detail.region, allNames)}</strong>
             </p>
             <div className="type-defenses">
               {defensiveMultipliers(detail.types).map(

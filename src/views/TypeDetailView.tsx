@@ -147,7 +147,8 @@ export function TypeDetailView({
         <section className="type-matchups">
           <h3 className="route-detail-table-title">Type Effectiveness</h3>
           <p className="muted">
-            The effectiveness of {formatConstant(type)} moves on others
+            The effectiveness of <strong>{formatConstant(type)}</strong> moves on
+            others
           </p>
           <ul className="type-matchup-list">
             {row(2, m.offenseStrong)}
@@ -155,7 +156,8 @@ export function TypeDetailView({
             {row(0, m.offenseNone)}
           </ul>
           <p className="muted">
-            The effectiveness of other moves on {formatConstant(type)}
+            The effectiveness of other moves on{' '}
+            <strong>{formatConstant(type)}</strong>
           </p>
           <ul className="type-matchup-list">
             {row(2, m.defenseWeak)}
