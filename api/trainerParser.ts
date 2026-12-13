@@ -5,6 +5,7 @@ import {
   REF,
   REPO,
   fetchMapSources,
+  mapRegionFromPath,
   fetchRaw,
   isExcludedRouteToken,
   mapNameToRouteToken,
@@ -24,7 +25,7 @@ const TRAINER_DVS_PATH = 'data/trainers/dvs.asm'
 const TRAINER_CLASS_EVS_PATH = 'data/trainers/class_evs.asm'
 const TRAINER_RANDOM_PARTIES_PATH = 'data/trainers/random_parties.asm'
 const TRAINER_PICS_PATH = 'gfx/pics.asm'
-const MAPS_PATH = 'data/maps/maps.asm'
+const MAPS_PATH = 'game/data/maps/maps.asm'
 const SPRITE_CONSTANTS_PATH = 'constants/sprite_constants.asm'
 const SPRITE_DATA_PATH = 'data/sprites/sprites.asm'
 const NPC_PALETTES_PATH = 'gfx/overworld/npc_sprites.pal'
@@ -775,9 +776,7 @@ function findTrainerPlacements(
     const route = mapNameToRouteToken(mapName)
     if (isExcludedRouteToken(route)) continue
     const region =
-      segments.length > 2
-        ? segments[1]
-        : (TRAINER_REGION_OVERRIDES[route] ?? '')
+      mapRegionFromPath(path) || (TRAINER_REGION_OVERRIDES[route] ?? '')
     const category = categorizeMap(mapName, mapInfo.get(mapName))
     const objectSprites = parseObjectSprites(source)
     const hideFlags = parseObjectHideFlags(source)
