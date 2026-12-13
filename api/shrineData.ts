@@ -5,6 +5,7 @@
 import {
   FIXED_ENCOUNTER_REGION_OVERRIDES,
   fetchMapSources,
+  mapRegionFromPath,
   fetchRaw,
   mapNameToRouteToken,
 } from './parser.js'
@@ -128,9 +129,7 @@ function mapLocation(path: string): { region: string; route: string } {
     (segments.at(-1) ?? '').replace(/\.asm$/, ''),
   )
   const region =
-    segments.length > 2
-      ? (segments[1] ?? '')
-      : (FIXED_ENCOUNTER_REGION_OVERRIDES[route] ?? '')
+    mapRegionFromPath(path) || (FIXED_ENCOUNTER_REGION_OVERRIDES[route] ?? '')
   return { region, route }
 }
 

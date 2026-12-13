@@ -3,7 +3,7 @@ import { getSupabase } from './postgres.js'
 import { getShrines, type Shrine } from './shrineData.js'
 
 export const MAP_BUCKET = 'location-maps'
-const ATTRIBUTES_PATH = 'data/maps/attributes.asm'
+const ATTRIBUTES_PATH = 'game/data/maps/attributes.asm'
 const LISTING_TTL_MS = 5 * 60 * 1000
 
 export interface MapConnection {

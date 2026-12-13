@@ -19,19 +19,28 @@ const SPECIES_ABILITIES_PATH = 'data/abilities/species_abilities.asm'
 const ABILITIES_DESCRIPTIONS_PATH = 'data/abilities/descriptions.asm'
 const WILD_PROBABILITIES_PATH = 'data/wild/probabilities.asm'
 const WILD_GRASS_PATHS = [
-  'data/wild/hoenn_grass.asm',
-  'data/wild/kanto_grass.asm',
-  'data/wild/johto_grass.asm',
+  'game/data/wild/hoenn_grass.asm',
+  'game/data/wild/kanto_grass.asm',
+  'game/data/wild/johto_grass.asm',
 ] as const
 const WILD_WATER_PATHS = [
-  'data/wild/hoenn_water.asm',
-  'data/wild/kanto_water.asm',
-  'data/wild/johto_water.asm',
+  'game/data/wild/hoenn_water.asm',
+  'game/data/wild/kanto_water.asm',
+  'game/data/wild/johto_water.asm',
 ] as const
-const WILD_FISH_PATH = 'data/wild/fish.asm'
-const MAPS_PATH = 'data/maps/maps.asm'
-const TREEMONS_PATH = 'data/wild/treemons.asm'
-const TREEMON_MAPS_PATH = 'data/wild/treemon_maps.asm'
+const WILD_FISH_PATH = 'game/data/wild/fish.asm'
+export const MAPS_DIR = 'game/maps/'
+
+// Region folder of a map script at game/maps/<region>/[subdirs/]X.asm, or '' when
+// the script sits directly under game/maps/.
+export function mapRegionFromPath(path: string): string {
+  const segments = path.split('/')
+  return segments.length > 3 ? (segments[2] ?? '') : ''
+}
+
+const MAPS_PATH = 'game/data/maps/maps.asm'
+const TREEMONS_PATH = 'game/data/wild/treemons.asm'
+const TREEMON_MAPS_PATH = 'game/data/wild/treemon_maps.asm'
 
 export const SPRITE_BASE = `https://raw.githubusercontent.com/${REPO}/${REF}/gfx/pokemon`
 
@@ -282,7 +291,7 @@ export function fetchMapSources(tree?: TreeNode[]): Promise<MapSource[]> {
         .filter(
           (node) =>
             node.type === 'blob' &&
-            node.path.startsWith('maps/') &&
+            node.path.startsWith(MAPS_DIR) &&
             node.path.endsWith('.asm'),
         )
         .map((node) => node.path)
@@ -1137,12 +1146,13 @@ function mapRegionsFromTree(tree: TreeNode[]): Map<string, string> {
   const result = new Map<string, string>()
   for (const node of tree) {
     if (node.type !== 'blob') continue
-    if (!node.path.startsWith('maps/') || !node.path.endsWith('.asm')) continue
+    if (!node.path.startsWith(MAPS_DIR) || !node.path.endsWith('.asm')) continue
     const segments = node.path.split('/')
-    if (segments.length <= 2) continue
+    const region = mapRegionFromPath(node.path)
+    if (!region) continue
     const filename = segments[segments.length - 1].replace(/\.asm$/, '')
     const route = mapNameToRouteToken(filename)
-    if (!result.has(route)) result.set(route, segments[1])
+    if (!result.has(route)) result.set(route, region)
   }
   return result
 }
@@ -1643,12 +1653,10 @@ export async function fetchFixedEncounters(
     const filename = (segments[segments.length - 1] ?? '').replace(/\.asm$/, '')
     const route = mapNameToRouteToken(filename)
     if (isExcludedRouteToken(route)) continue
-    // maps/<region>/[subdirs/]<MapName>.asm — when depth > 2 the second
-    // segment is the region folder; otherwise fall back to the override map.
+    // game/maps/<region>/[subdirs/]<MapName>.asm — otherwise fall back to the
+    // override map.
     const region =
-      segments.length > 2
-        ? (segments[1] ?? '')
-        : (FIXED_ENCOUNTER_REGION_OVERRIDES[route] ?? '')
+      mapRegionFromPath(path) || (FIXED_ENCOUNTER_REGION_OVERRIDES[route] ?? '')
 
     for (const m of matches) {
       const pokemon = resolveEncounterPokemon(m[1], entriesByKey)
