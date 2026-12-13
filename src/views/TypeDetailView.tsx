@@ -62,6 +62,8 @@ export function TypeDetailView({
   onOpenMove,
   onSelectPokemon,
 }: TypeDetailViewProps) {
+  const [movesCollapsed, setMovesCollapsed] = useState(false)
+  const [pokemonCollapsed, setPokemonCollapsed] = useState(false)
   const [moveSort, setMoveSort] = useState<{
     key: MoveSortKey
     dir: 'asc' | 'desc'
@@ -162,8 +164,21 @@ export function TypeDetailView({
         </section>
 
         <section className="type-list-section">
-          <h3 className="route-detail-table-title">Moves ({moves.length})</h3>
-          <div className="move-table-wrap">
+          <button
+            type="button"
+            className="type-section-toggle"
+            aria-expanded={!movesCollapsed}
+            onClick={() => setMovesCollapsed((v) => !v)}
+          >
+            <h3 className="route-detail-table-title">Moves ({moves.length})</h3>
+            <span
+              className={`type-section-arrow${movesCollapsed ? ' collapsed' : ''}`}
+              aria-hidden="true"
+            >
+              ▼
+            </span>
+          </button>
+          <div className="move-table-wrap" hidden={movesCollapsed}>
             <table className="move-table">
               <thead>
                 <tr>
@@ -231,10 +246,23 @@ export function TypeDetailView({
         </section>
 
         <section className="type-list-section">
-          <h3 className="route-detail-table-title">
-            Pokemon ({pokemon.length})
-          </h3>
-          <div className="move-table-wrap">
+          <button
+            type="button"
+            className="type-section-toggle"
+            aria-expanded={!pokemonCollapsed}
+            onClick={() => setPokemonCollapsed((v) => !v)}
+          >
+            <h3 className="route-detail-table-title">
+              Pokemon ({pokemon.length})
+            </h3>
+            <span
+              className={`type-section-arrow${pokemonCollapsed ? ' collapsed' : ''}`}
+              aria-hidden="true"
+            >
+              ▼
+            </span>
+          </button>
+          <div className="move-table-wrap" hidden={pokemonCollapsed}>
             <table className="move-table type-pokemon-table">
               <thead>
                 <tr>

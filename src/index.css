@@ -2683,6 +2683,32 @@ a:hover {
 .type-detail-badge {
   margin: 0.75rem 0 0.25rem;
   font-size: 1.1rem;
+  zoom: 2;
+}
+
+.type-section-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.type-section-arrow {
+  transition: transform 0.15s;
+}
+
+.type-section-arrow.collapsed {
+  transform: rotate(-90deg);
+}
+
+.move-table-wrap[hidden] {
+  display: none;
 }
 
 .type-list-section {
