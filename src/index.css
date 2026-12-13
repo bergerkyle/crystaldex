@@ -2756,7 +2756,7 @@ a:hover {
 
 .moves-page .move-table.type-pokemon-table th:nth-child(1),
 .moves-page .move-table.type-pokemon-table td:nth-child(1) {
-  width: 16%;
+  width: 20%;
 }
 
 .moves-page .move-table.type-pokemon-table td:nth-child(1) {
