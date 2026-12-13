@@ -193,7 +193,7 @@ export function DefenseMultiplier({ multiplier }: { multiplier: number }) {
   }
   return (
     <strong className="type-defense-mult" style={{ color: style.color }}>
-      <span aria-hidden="true">{style.icon}</span> {style.label}
+      {style.label} <span aria-hidden="true">{style.icon}</span>
     </strong>
   )
 }
