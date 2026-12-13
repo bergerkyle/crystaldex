@@ -416,20 +416,6 @@ export function PokemonDetailView({
               sourceTypes={detail.sourceComparison?.sourceTypes}
             />
           </div>
-          <div className="type-defenses" aria-label="Type effectiveness">
-            {defensiveMultipliers(detail.types).map(({ multiplier, types }) => (
-              <div className="type-defense-row" key={multiplier}>
-                <strong className="type-defense-mult">
-                  {multiplier === 0
-                    ? '0×'
-                    : `${multiplier === 0.5 ? '½' : multiplier === 0.25 ? '¼' : multiplier}×`}
-                </strong>
-                {types.map((t) => (
-                  <TypeMetaChip key={t} type={t} />
-                ))}
-              </div>
-            ))}
-          </div>
           {detail.region && (
             <p className="region">{formatName(detail.region)}</p>
           )}
@@ -597,6 +583,28 @@ export function PokemonDetailView({
               </span>
             </div>
           </div>
+          <DetailAccordionSection title="Type defenses">
+            <p className="muted">
+              The effectiveness of each type on{' '}
+              {formatName(detail.name, detail.region, allNames)}
+            </p>
+            <div className="type-defenses">
+              {defensiveMultipliers(detail.types).map(
+                ({ multiplier, types }) => (
+                  <div className="type-defense-row" key={multiplier}>
+                    <strong className="type-defense-mult">
+                      {multiplier === 0
+                        ? '0×'
+                        : `${multiplier === 0.5 ? '½' : multiplier === 0.25 ? '¼' : multiplier}×`}
+                    </strong>
+                    {types.map((t) => (
+                      <TypeMetaChip key={t} type={t} />
+                    ))}
+                  </div>
+                ),
+              )}
+            </div>
+          </DetailAccordionSection>
           {detail.moves.length > 0 && (
             <DetailAccordionSection title="Moves">
               <div className="moves">

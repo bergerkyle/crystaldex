@@ -72,6 +72,7 @@ export function TypeDetailView({
   onSelectPokemon,
 }: TypeDetailViewProps) {
   const [movesOpen, setMovesOpen] = useState(false)
+  const [pokemonOpen, setPokemonOpen] = useState(false)
   const color = TYPE_HEADER_COLORS[type] ?? '#666'
 
   const moves = useMemo(
@@ -219,57 +220,75 @@ export function TypeDetailView({
           )}
         </section>
 
-        <section className="type-pokemon-section">
-          <h3 className="route-detail-table-title">
-            {formatConstant(type)} Pokemon ({pokemon.length})
+        <section className="move-type-section">
+          <h3
+            className="move-type-heading move-type-heading-toggle"
+            role="button"
+            tabIndex={0}
+            aria-expanded={pokemonOpen}
+            onClick={() => setPokemonOpen((o) => !o)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                setPokemonOpen((o) => !o)
+              }
+            }}
+            style={{ backgroundColor: color, color: headerTextColor(color) }}
+          >
+            <span className="move-type-heading-inner">
+              {formatConstant(type)} Pokemon ({pokemon.length})
+            </span>
+            <span aria-hidden="true">{pokemonOpen ? '▾' : '▸'}</span>
           </h3>
-          <div className="move-table-wrap">
-            <table className="move-table type-pokemon-table">
-              <thead>
-                <tr>
-                  <th aria-label="Icon" />
-                  {POKEMON_COLUMNS.map((c) => (
-                    <th key={c.key}>
-                      <button
-                        className="sort-btn"
-                        onClick={() => toggleSort(c.key)}
-                      >
-                        {c.label}
-                        {sort.key === c.key
-                          ? sort.dir === 'asc'
-                            ? ' ▲'
-                            : ' ▼'
-                          : ''}
-                      </button>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {pokemon.map((p) => (
-                  <tr
-                    key={`${p.region}/${p.name}`}
-                    className="move-table-row"
-                    onClick={() => onSelectPokemon(p.name.toLowerCase())}
-                  >
-                    <td>
-                      <PokemonIcon
-                        icon={p.iconSprite}
-                        fallback={p.frontSprite}
-                      />
-                    </td>
-                    <td className="move-table-name-cell">
-                      {formatName(p.name, p.region, allNames)}
-                    </td>
-                    {STAT_KEYS.map((k) => (
-                      <td key={k}>{p.stats[k]}</td>
+          {pokemonOpen && (
+            <div className="move-table-wrap">
+              <table className="move-table type-pokemon-table">
+                <thead>
+                  <tr>
+                    <th aria-label="Icon" />
+                    {POKEMON_COLUMNS.map((c) => (
+                      <th key={c.key}>
+                        <button
+                          className="sort-btn"
+                          onClick={() => toggleSort(c.key)}
+                        >
+                          {c.label}
+                          {sort.key === c.key
+                            ? sort.dir === 'asc'
+                              ? ' ▲'
+                              : ' ▼'
+                            : ''}
+                        </button>
+                      </th>
                     ))}
-                    <td>{bst(p)}</td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {pokemon.map((p) => (
+                    <tr
+                      key={`${p.region}/${p.name}`}
+                      className="move-table-row"
+                      onClick={() => onSelectPokemon(p.name.toLowerCase())}
+                    >
+                      <td>
+                        <PokemonIcon
+                          icon={p.iconSprite}
+                          fallback={p.frontSprite}
+                        />
+                      </td>
+                      <td className="move-table-name-cell">
+                        {formatName(p.name, p.region, allNames)}
+                      </td>
+                      {STAT_KEYS.map((k) => (
+                        <td key={k}>{p.stats[k]}</td>
+                      ))}
+                      <td>{bst(p)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
       </article>
     </main>
