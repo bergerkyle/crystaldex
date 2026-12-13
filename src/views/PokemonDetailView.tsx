@@ -35,6 +35,30 @@ interface DetailAccordionSectionProps {
   children: React.ReactNode
 }
 
+const DEFENSE_STYLES: Record<
+  number,
+  { color: string; label: string; icon: string }
+> = {
+  4: { color: '#9b4dd8', label: '4×', icon: '▲▲' },
+  2: { color: '#2f7de1', label: '2×', icon: '▲' },
+  0.5: { color: '#d9a400', label: '½×', icon: '▼' },
+  0.25: { color: '#f08a24', label: '¼×', icon: '▼▼' },
+  0: { color: '#e03a3a', label: '0×', icon: '✕' },
+}
+
+function DefenseMultiplier({ multiplier }: { multiplier: number }) {
+  const style = DEFENSE_STYLES[multiplier] ?? {
+    color: 'inherit',
+    label: `${multiplier}×`,
+    icon: '',
+  }
+  return (
+    <strong className="type-defense-mult" style={{ color: style.color }}>
+      <span aria-hidden="true">{style.icon}</span> {style.label}
+    </strong>
+  )
+}
+
 function DetailAccordionSection({
   title,
   children,
@@ -583,7 +607,7 @@ export function PokemonDetailView({
               </span>
             </div>
           </div>
-          <DetailAccordionSection title="Type defenses">
+          <DetailAccordionSection title="Type Defenses">
             <p className="muted">
               The effectiveness of each type on{' '}
               {formatName(detail.name, detail.region, allNames)}
@@ -592,11 +616,7 @@ export function PokemonDetailView({
               {defensiveMultipliers(detail.types).map(
                 ({ multiplier, types }) => (
                   <div className="type-defense-row" key={multiplier}>
-                    <strong className="type-defense-mult">
-                      {multiplier === 0
-                        ? '0×'
-                        : `${multiplier === 0.5 ? '½' : multiplier === 0.25 ? '¼' : multiplier}×`}
-                    </strong>
+                    <DefenseMultiplier multiplier={multiplier} />
                     {types.map((t) => (
                       <TypeMetaChip key={t} type={t} />
                     ))}
