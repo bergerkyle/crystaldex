@@ -2767,3 +2767,15 @@ a:hover {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+.moves-page .type-detail-content .move-table:not(.type-pokemon-table) th:nth-child(1),
+.moves-page .type-detail-content .move-table:not(.type-pokemon-table) td:nth-child(1) {
+  width: 20%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.moves-page .type-detail-content .move-table:not(.type-pokemon-table) th:nth-child(3),
+.moves-page .type-detail-content .move-table:not(.type-pokemon-table) td:nth-child(3) {
+  width: 12%;
+}
