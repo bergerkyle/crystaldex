@@ -2773,12 +2773,13 @@ a:hover {
 
 .moves-page .type-detail-content .move-table:not(.type-pokemon-table) th:nth-child(3),
 .moves-page .type-detail-content .move-table:not(.type-pokemon-table) td:nth-child(3) {
-  width: 12%;
+  width: 17%;
 }
 
 .moves-page .type-detail-content .move-table:not(.type-pokemon-table) th:nth-child(4),
 .moves-page .type-detail-content .move-table:not(.type-pokemon-table) td:nth-child(4) {
-  width: auto;
+  width: 6.25rem;
+  min-width: 6.25rem;
 }
 
 .moves-page .type-detail-content .move-table:not(.type-pokemon-table) th:nth-child(5),
