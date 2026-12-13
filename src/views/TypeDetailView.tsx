@@ -62,7 +62,6 @@ export function TypeDetailView({
   onOpenMove,
   onSelectPokemon,
 }: TypeDetailViewProps) {
-
   const [moveSort, setMoveSort] = useState<{
     key: MoveSortKey
     dir: 'asc' | 'desc'
@@ -144,17 +143,17 @@ export function TypeDetailView({
         </div>
 
         <section className="type-matchups">
-          <h3 className="route-detail-table-title">
-            {formatConstant(type)} attacks deal
-          </h3>
+          <p className="muted">
+            The effectiveness of {formatConstant(type)} moves on others
+          </p>
           <ul className="type-matchup-list">
             {row(2, m.offenseStrong)}
             {row(0.5, m.offenseWeak)}
             {row(0, m.offenseNone)}
           </ul>
-          <h3 className="route-detail-table-title">
-            {formatConstant(type)} Pokemon take
-          </h3>
+          <p className="muted">
+            The effectiveness of other moves on {formatConstant(type)}
+          </p>
           <ul className="type-matchup-list">
             {row(2, m.defenseWeak)}
             {row(0.5, m.defenseStrong)}

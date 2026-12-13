@@ -2688,3 +2688,17 @@ a:hover {
 .type-list-section {
   margin-top: 1.5rem;
 }
+
+.move-detail-content.type-detail-content {
+  max-width: none;
+}
+
+.moves-page .move-table.type-pokemon-table {
+  table-layout: auto;
+}
+
+.moves-page .move-table.type-pokemon-table th:nth-child(n),
+.moves-page .move-table.type-pokemon-table td:nth-child(n) {
+  width: auto;
+  min-width: 0;
+}
