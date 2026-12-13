@@ -1,4 +1,9 @@
-import { ColorOptions, colorSelectStyle, resolveSpritePalette, type SpriteColor } from '../blessings'
+import {
+  ColorOptions,
+  colorSelectStyle,
+  resolveSpritePalette,
+  type SpriteColor,
+} from '../blessings'
 import { PokemonSprite } from '../PokemonSprite'
 import { useEffect, useState } from 'react'
 import {
@@ -22,6 +27,7 @@ import {
 } from '../pokemon'
 import { PokemonAutocomplete } from '../components/PokemonAutocomplete'
 import { CategoryMetaChip, TypeMetaChip } from './moveMeta'
+import { defensiveMultipliers } from './typeChart'
 import { FIGHTING_TM_ICON, NORMAL_TM_ICON } from '../itemCategories'
 
 interface DetailAccordionSectionProps {
@@ -409,6 +415,20 @@ export function PokemonDetailView({
               types={detail.types}
               sourceTypes={detail.sourceComparison?.sourceTypes}
             />
+          </div>
+          <div className="type-defenses" aria-label="Type effectiveness">
+            {defensiveMultipliers(detail.types).map(({ multiplier, types }) => (
+              <div className="type-defense-row" key={multiplier}>
+                <strong className="type-defense-mult">
+                  {multiplier === 0
+                    ? '0×'
+                    : `${multiplier === 0.5 ? '½' : multiplier === 0.25 ? '¼' : multiplier}×`}
+                </strong>
+                {types.map((t) => (
+                  <TypeMetaChip key={t} type={t} />
+                ))}
+              </div>
+            ))}
           </div>
           {detail.region && (
             <p className="region">{formatName(detail.region)}</p>

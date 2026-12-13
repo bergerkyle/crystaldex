@@ -80,9 +80,25 @@ export function headerTextColor(hex: string): string {
 
 export function TypeMetaChip({ type }: { type: string }) {
   const key = type.toLowerCase()
+  const open = (e: {
+    preventDefault: () => void
+    stopPropagation: () => void
+  }) => {
+    e.preventDefault()
+    e.stopPropagation()
+    window.history.pushState({}, '', `/types/${encodeURIComponent(key)}`)
+    window.dispatchEvent(new PopStateEvent('popstate'))
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
   return (
     <span
-      className="meta-chip meta-chip-type"
+      className="meta-chip meta-chip-type meta-chip-link"
+      role="link"
+      tabIndex={0}
+      onClick={open}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') open(e)
+      }}
       style={{
         backgroundColor: TYPE_HEADER_COLORS[key] ?? '#666',
         color: '#fff',

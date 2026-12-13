@@ -2610,3 +2610,94 @@ a:hover {
   border-radius: 0;
   margin-top: 0;
 }
+
+.meta-chip-link {
+  cursor: pointer;
+}
+
+.type-icon-square {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+
+.type-icon-square img {
+  width: 72px;
+  height: 72px;
+  image-rendering: pixelated;
+}
+
+.type-matchup-list {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.type-matchup-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.type-matchup-label {
+  min-width: 11rem;
+  font-weight: 600;
+}
+
+.type-matchup-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.type-arrow-good {
+  color: #2f7de1;
+}
+
+.type-arrow-bad {
+  color: #e03a3a;
+}
+
+.type-pokemon-section {
+  margin-top: 1.5rem;
+}
+
+.type-pokemon-icon {
+  display: block;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+}
+
+.type-pokemon-icon img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.type-pokemon-table td,
+.type-pokemon-table th {
+  white-space: nowrap;
+}
+
+.type-defenses {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.5rem 0;
+}
+
+.type-defense-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.type-defense-mult {
+  min-width: 2.2rem;
+}

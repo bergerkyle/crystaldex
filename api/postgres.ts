@@ -711,8 +711,17 @@ export interface PokemonListItem {
   name: string
   region: string
   frontSprite: string
+  iconSprite: string
   shinyPalette: { color1: string; color2: string } | null
   types: string[]
+  stats: {
+    hp: number
+    attack: number
+    defense: number
+    specialAttack: number
+    specialDefense: number
+    speed: number
+  }
 }
 
 export interface ItemListItem {
@@ -739,7 +748,7 @@ export async function listPokemon(): Promise<PokemonListItem[]> {
   const { data, error } = await supabase
     .from('pokemon')
     .select(
-      'name, region, front_sprite, type_1, type_2, shiny_color_1, shiny_color_2',
+      'name, region, front_sprite, type_1, type_2, shiny_color_1, shiny_color_2, hp, attack, defense, special_attack, special_defense, speed',
     )
     .order('name')
   if (error) throw new Error(error.message)
@@ -747,6 +756,15 @@ export async function listPokemon(): Promise<PokemonListItem[]> {
     name: row.name,
     region: row.region,
     frontSprite: row.front_sprite,
+    iconSprite: spriteUrl(row.name, 'icon'),
+    stats: {
+      hp: row.hp,
+      attack: row.attack,
+      defense: row.defense,
+      specialAttack: row.special_attack,
+      specialDefense: row.special_defense,
+      speed: row.speed,
+    },
     shinyPalette:
       row.shiny_color_1 && row.shiny_color_2
         ? { color1: row.shiny_color_1, color2: row.shiny_color_2 }
