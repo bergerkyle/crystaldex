@@ -76,7 +76,12 @@ export function PokedexView({
   const filtered = useMemo(
     () =>
       list.filter((p) => {
-        if (query && !p.name.toLowerCase().includes(query)) return false
+        if (
+          query &&
+          !p.name.toLowerCase().includes(query) &&
+          !formatName(p.name, p.region, allNames).toLowerCase().includes(query)
+        )
+          return false
         if (
           typeFilter &&
           !p.types.map((t) => t.toLowerCase()).includes(typeFilter)
@@ -86,7 +91,7 @@ export function PokedexView({
           return false
         return true
       }),
-    [list, query, typeFilter, regionFilter],
+    [list, query, typeFilter, regionFilter, allNames],
   )
   const sorted = [...filtered].sort((a, b) =>
     formatName(a.name, a.region, allNames).localeCompare(

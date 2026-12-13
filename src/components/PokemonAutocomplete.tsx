@@ -18,7 +18,11 @@ export function PokemonAutocomplete({
 
   const trimmed = query.trim().toLowerCase()
   const suggestions = trimmed
-    ? list.filter((p) => p.name.toLowerCase().startsWith(trimmed))
+    ? list.filter(
+        (p) =>
+          p.name.toLowerCase().startsWith(trimmed) ||
+          formatName(p.name, p.region, allNames).toLowerCase().startsWith(trimmed),
+      )
     : []
 
   const handleSelect = (name: string) => {
