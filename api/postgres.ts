@@ -711,7 +711,6 @@ export interface PokemonListItem {
   name: string
   region: string
   frontSprite: string
-  iconSprite: string
   shinyPalette: { color1: string; color2: string } | null
   types: string[]
   stats: {
@@ -756,7 +755,6 @@ export async function listPokemon(): Promise<PokemonListItem[]> {
     name: row.name,
     region: row.region,
     frontSprite: row.front_sprite,
-    iconSprite: spriteUrl(row.name, 'icon'),
     stats: {
       hp: row.hp,
       attack: row.attack,

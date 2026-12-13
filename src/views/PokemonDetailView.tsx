@@ -26,7 +26,7 @@ import {
   moveAccuracy,
 } from '../pokemon'
 import { PokemonAutocomplete } from '../components/PokemonAutocomplete'
-import { CategoryMetaChip, TypeMetaChip } from './moveMeta'
+import { CategoryMetaChip, DefenseMultiplier, TypeMetaChip } from './moveMeta'
 import { defensiveMultipliers } from './typeChart'
 import { FIGHTING_TM_ICON, NORMAL_TM_ICON } from '../itemCategories'
 
@@ -35,31 +35,7 @@ interface DetailAccordionSectionProps {
   children: React.ReactNode
 }
 
-const DEFENSE_STYLES: Record<
-  number,
-  { color: string; label: string; icon: string }
-> = {
-  4: { color: '#9b4dd8', label: '4×', icon: '▲▲' },
-  2: { color: '#2f7de1', label: '2×', icon: '▲' },
-  0.5: { color: '#d9a400', label: '½×', icon: '▼' },
-  0.25: { color: '#f08a24', label: '¼×', icon: '▼▼' },
-  0: { color: '#e03a3a', label: '0×', icon: '✕' },
-}
-
-function DefenseMultiplier({ multiplier }: { multiplier: number }) {
-  const style = DEFENSE_STYLES[multiplier] ?? {
-    color: 'inherit',
-    label: `${multiplier}×`,
-    icon: '',
-  }
-  return (
-    <strong className="type-defense-mult" style={{ color: style.color }}>
-      <span aria-hidden="true">{style.icon}</span> {style.label}
-    </strong>
-  )
-}
-
-function DetailAccordionSection({
+export function DetailAccordionSection({
   title,
   children,
 }: DetailAccordionSectionProps) {

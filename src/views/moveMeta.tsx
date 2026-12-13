@@ -173,3 +173,27 @@ export function moveTags(flags: string[]): string[] {
     .filter((flag) => flag !== 'contact')
     .map((flag) => formatConstant(flag))
 }
+
+const DEFENSE_STYLES: Record<
+  number,
+  { color: string; label: string; icon: string }
+> = {
+  4: { color: '#9b4dd8', label: '4×', icon: '▲▲' },
+  2: { color: '#2f7de1', label: '2×', icon: '▲' },
+  0.5: { color: '#d9a400', label: '½×', icon: '▼' },
+  0.25: { color: '#f08a24', label: '¼×', icon: '▼▼' },
+  0: { color: '#e03a3a', label: '0×', icon: '✕' },
+}
+
+export function DefenseMultiplier({ multiplier }: { multiplier: number }) {
+  const style = DEFENSE_STYLES[multiplier] ?? {
+    color: 'inherit',
+    label: `${multiplier}×`,
+    icon: '',
+  }
+  return (
+    <strong className="type-defense-mult" style={{ color: style.color }}>
+      <span aria-hidden="true">{style.icon}</span> {style.label}
+    </strong>
+  )
+}

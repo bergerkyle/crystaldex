@@ -1477,7 +1477,7 @@ export function parseUniversalTms(source: string): {
 // a version query to bust stale browser caches without proxying the bytes.
 export function spriteUrl(
   name: string,
-  kind: 'front' | 'back' | 'icon',
+  kind: 'front' | 'back',
   sha?: string,
 ): string {
   const url = `${SPRITE_BASE}/${name}/${kind}.png`

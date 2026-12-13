@@ -2616,6 +2616,7 @@ a:hover {
 }
 
 .type-icon-square {
+  margin-top: 0.75rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2643,41 +2644,14 @@ a:hover {
   gap: 0.5rem;
 }
 
-.type-matchup-label {
-  min-width: 11rem;
-  font-weight: 600;
-}
-
 .type-matchup-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
 }
 
-.type-arrow-good {
-  color: #2f7de1;
-}
-
-.type-arrow-bad {
-  color: #e03a3a;
-}
-
 .type-pokemon-section {
   margin-top: 1.5rem;
-}
-
-.type-pokemon-icon {
-  display: block;
-  width: 40px;
-  height: 40px;
-  overflow: hidden;
-}
-
-.type-pokemon-icon img {
-  display: block;
-  width: 100%;
-  height: auto;
-  image-rendering: pixelated;
 }
 
 .type-pokemon-table td,

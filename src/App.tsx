@@ -289,7 +289,11 @@ export default function App() {
   }, [route.view])
 
   useEffect(() => {
-    if (route.view !== 'moves' && route.view !== 'move') {
+    if (
+      route.view !== 'moves' &&
+      route.view !== 'move' &&
+      route.view !== 'type'
+    ) {
       setMobileMovesSidebarOpen(false)
     }
   }, [route.view])
@@ -534,9 +538,7 @@ export default function App() {
             ? 'pokedex'
             : route.view === 'save'
               ? null
-              : route.view === 'type'
-                ? null
-                : route.view === 'about'
+              : route.view === 'about'
                 ? 'about'
                 : route.view === 'trainers' || route.view === 'trainer'
                   ? 'trainers'
@@ -545,8 +547,8 @@ export default function App() {
                     : route.view === 'shrines'
                       ? 'shrines'
                       : route.view === 'locations' || route.view === 'location'
-                      ? 'locations'
-                      : 'moves'
+                        ? 'locations'
+                        : 'moves'
         }
         onNavigateHome={() => navigate({ view: 'pokedex' })}
         onNavigatePokedex={() => navigate({ view: 'pokedex' })}
@@ -559,7 +561,9 @@ export default function App() {
         mobileSidebarOpen={
           route.view === 'pokedex'
             ? mobilePokedexSidebarOpen
-            : route.view === 'moves' || route.view === 'move'
+            : route.view === 'moves' ||
+                route.view === 'move' ||
+                route.view === 'type'
               ? mobileMovesSidebarOpen
               : route.view === 'items' || route.view === 'item'
                 ? mobileItemsSidebarOpen
@@ -574,7 +578,9 @@ export default function App() {
             ? () => {
                 setMobilePokedexSidebarOpen((isOpen) => !isOpen)
               }
-            : route.view === 'moves' || route.view === 'move'
+            : route.view === 'moves' ||
+                route.view === 'move' ||
+                route.view === 'type'
               ? () => {
                   setMobileMovesSidebarOpen((isOpen) => !isOpen)
                 }
@@ -656,17 +662,29 @@ export default function App() {
         </MovesView>
       )}
       {route.view === 'type' && (
-        <TypeDetailView
-          type={route.type}
-          list={list}
+        <MovesView
           moveList={moveList}
-          allNames={allNames}
-          onOpenType={(type) => navigate({ view: 'type', type })}
+          moveListError={moveListError}
+          loadingMoveList={loadingMoveList}
+          moveFilter={moveFilter}
+          onMoveFilterChange={setMoveFilter}
+          onNavigateMovesHome={() => navigate({ view: 'moves' })}
           onOpenMove={(key) => navigate({ view: 'move', key })}
-          onSelectPokemon={(name) =>
-            navigate({ view: 'pokedex', pokemon: name })
-          }
-        />
+          mobileSidebarOpen={mobileMovesSidebarOpen}
+          onCloseSidebar={() => setMobileMovesSidebarOpen(false)}
+        >
+          <TypeDetailView
+            type={route.type}
+            list={list}
+            moveList={moveList}
+            allNames={allNames}
+            onOpenType={(type) => navigate({ view: 'type', type })}
+            onOpenMove={(key) => navigate({ view: 'move', key })}
+            onSelectPokemon={(name) =>
+              navigate({ view: 'pokedex', pokemon: name })
+            }
+          />
+        </MovesView>
       )}
       {route.view === 'items' && (
         <ItemsView

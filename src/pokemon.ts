@@ -11,7 +11,6 @@ export interface PokemonListItem {
   name: string
   region: string
   frontSprite: string
-  iconSprite: string
   shinyPalette: {
     color1: string
     color2: string
