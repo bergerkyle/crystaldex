@@ -757,20 +757,16 @@ a:hover {
 }
 .moves-page .move-table th:nth-child(4),
 .moves-page .move-table td:nth-child(4) {
-  width: auto;
+  width: 3rem;
   min-width: 3rem;
   white-space: nowrap;
 }
 
 .moves-page .move-table th:nth-child(3),
-.moves-page .move-table td:nth-child(3) {
-  width: 16%;
-}
-
+.moves-page .move-table td:nth-child(3),
 .moves-page .move-table th:nth-child(5),
 .moves-page .move-table td:nth-child(5) {
-  width: 3.5rem;
-  min-width: 3.5rem;
+  width: 16%;
 }
 
 .moves-page .sort-btn {
@@ -2778,4 +2774,15 @@ a:hover {
 .moves-page .type-detail-content .move-table:not(.type-pokemon-table) th:nth-child(3),
 .moves-page .type-detail-content .move-table:not(.type-pokemon-table) td:nth-child(3) {
   width: 12%;
+}
+
+.moves-page .type-detail-content .move-table:not(.type-pokemon-table) th:nth-child(4),
+.moves-page .type-detail-content .move-table:not(.type-pokemon-table) td:nth-child(4) {
+  width: auto;
+}
+
+.moves-page .type-detail-content .move-table:not(.type-pokemon-table) th:nth-child(5),
+.moves-page .type-detail-content .move-table:not(.type-pokemon-table) td:nth-child(5) {
+  width: 3.5rem;
+  min-width: 3.5rem;
 }
