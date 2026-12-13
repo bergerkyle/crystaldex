@@ -2753,3 +2753,12 @@ a:hover {
 .type-defenses-section > p.muted {
   margin: 0 0 0.4rem;
 }
+
+.type-detail-content .sort-btn {
+  white-space: nowrap;
+}
+
+.moves-page .move-table.type-pokemon-table th:nth-child(1),
+.moves-page .move-table.type-pokemon-table td:nth-child(1) {
+  width: 20%;
+}
