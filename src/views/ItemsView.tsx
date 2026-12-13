@@ -1,10 +1,4 @@
-import {
-  Fragment,
-  type ReactNode,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react'
+import { Fragment, type ReactNode, useEffect, useMemo, useState } from 'react'
 import { type ItemListItem } from '../pokemon'
 import {
   ITEM_CATEGORIES,
@@ -64,10 +58,7 @@ export function ItemsView({
   const filteredItems = useMemo(() => {
     const query = itemFilter.trim().toLowerCase()
     return visibleItems.filter((item) => {
-      if (
-        categoryFilter !== 'all' &&
-        categorizeItem(item) !== categoryFilter
-      )
+      if (categoryFilter !== 'all' && categorizeItem(item) !== categoryFilter)
         return false
       if (!query) return true
       return (

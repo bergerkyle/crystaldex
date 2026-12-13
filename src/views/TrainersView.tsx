@@ -57,8 +57,7 @@ function eliteRank(trainer: TrainerListItem): number {
   if (trainer.category !== 'elite_four') return 0
   const name = trainer.name.toLowerCase()
   if (ELITE_FOUR_CHAMPIONS.includes(name)) return 1000
-  const index =
-    trainer.region === 'kanto' ? ELITE_FOUR_ORDER.indexOf(name) : -1
+  const index = trainer.region === 'kanto' ? ELITE_FOUR_ORDER.indexOf(name) : -1
   return index === -1 ? ELITE_FOUR_ORDER.length : index
 }
 

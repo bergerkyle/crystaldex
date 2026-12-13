@@ -583,7 +583,7 @@ export function PokemonDetailView({
               </span>
             </div>
           </div>
-          <DetailAccordionSection title="Type Defenses">
+          <section className="type-defenses-section">
             <p className="muted">
               The effectiveness of each type on{' '}
               {formatName(detail.name, detail.region, allNames)}
@@ -600,7 +600,7 @@ export function PokemonDetailView({
                 ),
               )}
             </div>
-          </DetailAccordionSection>
+          </section>
           {detail.moves.length > 0 && (
             <DetailAccordionSection title="Moves">
               <div className="moves">

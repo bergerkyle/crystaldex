@@ -11,9 +11,9 @@ import {
   CategoryMetaChip,
   TYPE_HEADER_COLORS,
   DefenseMultiplier,
+  TypeMetaChip,
   TYPE_ICONS,
 } from './moveMeta'
-import { DetailAccordionSection } from './PokemonDetailView'
 import { typeMatchups, isKnownType } from './typeChart'
 
 interface TypeDetailViewProps {
@@ -62,7 +62,6 @@ export function TypeDetailView({
   onOpenMove,
   onSelectPokemon,
 }: TypeDetailViewProps) {
-  const color = TYPE_HEADER_COLORS[type] ?? '#666'
 
   const [moveSort, setMoveSort] = useState<{
     key: MoveSortKey
@@ -140,22 +139,9 @@ export function TypeDetailView({
   return (
     <main className="move-detail-page !pt-0">
       <article className="move-detail-content type-detail-content">
-        <h2 className="move-detail-title">
-          <span
-            className="item-icon-lg type-icon-square"
-            style={{ backgroundColor: color }}
-          >
-            {TYPE_ICONS[type] && (
-              <img src={TYPE_ICONS[type]} alt="" aria-hidden="true" />
-            )}
-          </span>
-          {formatConstant(type)}
-        </h2>
-        <p className="move-key">TYPE_{type.toUpperCase()}</p>
-        <p className="move-description">
-          Damage {formatConstant(type)}-type moves deal and take against other
-          types.
-        </p>
+        <div className="type-detail-badge">
+          <TypeMetaChip type={type} />
+        </div>
 
         <section className="type-matchups">
           <h3 className="route-detail-table-title">
@@ -176,9 +162,8 @@ export function TypeDetailView({
           </ul>
         </section>
 
-        <DetailAccordionSection
-          title={`${formatConstant(type)} Moves (${moves.length})`}
-        >
+        <section className="type-list-section">
+          <h3 className="route-detail-table-title">Moves ({moves.length})</h3>
           <div className="move-table-wrap">
             <table className="move-table">
               <thead>
@@ -244,9 +229,12 @@ export function TypeDetailView({
               </tbody>
             </table>
           </div>
-        </DetailAccordionSection>
+        </section>
 
-        <DetailAccordionSection title={`Pokemon (${pokemon.length})`}>
+        <section className="type-list-section">
+          <h3 className="route-detail-table-title">
+            Pokemon ({pokemon.length})
+          </h3>
           <div className="move-table-wrap">
             <table className="move-table type-pokemon-table">
               <thead>
@@ -287,7 +275,7 @@ export function TypeDetailView({
               </tbody>
             </table>
           </div>
-        </DetailAccordionSection>
+        </section>
       </article>
     </main>
   )

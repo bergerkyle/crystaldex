@@ -2675,3 +2675,16 @@ a:hover {
 .type-defense-mult {
   min-width: 4rem;
 }
+
+.type-defenses-section {
+  margin-top: 1.25rem;
+}
+
+.type-detail-badge {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 1.1rem;
+}
+
+.type-list-section {
+  margin-top: 1.5rem;
+}
