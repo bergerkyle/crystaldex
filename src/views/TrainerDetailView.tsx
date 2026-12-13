@@ -301,7 +301,7 @@ export function TrainerDetailView({
                         front={mon.frontSprite}
                         className="sprite sprite-front"
                         shiny={mon.shiny}
-                        ariaLabel={`${mon.species} front sprite`}
+                        ariaLabel={`${formatName(mon.species, mon.speciesRegion, allNames)} front sprite`}
                       />
                     )}
                     <div>

@@ -303,7 +303,7 @@ export function formatName(
   // one-letter prefix: a=Alolan, g=Galarian, h=Hisuian (e.g. `agolem` ->
   // "Alolan Golem"). Only treat it as a regional form when the un-prefixed
   // species actually exists, so unrelated alt entries stay untouched.
-  if (region === 'alt' && base.length > 1) {
+  if (region !== 'mega' && base.length > 1) {
     const label = REGIONAL_FORMS[base[0].toLowerCase()]
     const candidate = base.slice(1).toLowerCase()
     if (label && allNames?.has(candidate)) {
