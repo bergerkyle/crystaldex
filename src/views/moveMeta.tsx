@@ -80,9 +80,25 @@ export function headerTextColor(hex: string): string {
 
 export function TypeMetaChip({ type }: { type: string }) {
   const key = type.toLowerCase()
+  const open = (e: {
+    preventDefault: () => void
+    stopPropagation: () => void
+  }) => {
+    e.preventDefault()
+    e.stopPropagation()
+    window.history.pushState({}, '', `/types/${encodeURIComponent(key)}`)
+    window.dispatchEvent(new PopStateEvent('popstate'))
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
   return (
     <span
-      className="meta-chip meta-chip-type"
+      className="meta-chip meta-chip-type meta-chip-link"
+      role="link"
+      tabIndex={0}
+      onClick={open}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') open(e)
+      }}
       style={{
         backgroundColor: TYPE_HEADER_COLORS[key] ?? '#666',
         color: '#fff',
@@ -156,4 +172,28 @@ export function moveTags(flags: string[]): string[] {
     .map((flag) => flag.toLowerCase())
     .filter((flag) => flag !== 'contact')
     .map((flag) => formatConstant(flag))
+}
+
+const DEFENSE_STYLES: Record<
+  number,
+  { color: string; label: string; icon: string }
+> = {
+  4: { color: '#9b4dd8', label: '4×', icon: '▲▲' },
+  2: { color: '#2f7de1', label: '2×', icon: '▲' },
+  0.5: { color: '#d9a400', label: '½×', icon: '▼' },
+  0.25: { color: '#f08a24', label: '¼×', icon: '▼▼' },
+  0: { color: '#e03a3a', label: '0×', icon: '✕' },
+}
+
+export function DefenseMultiplier({ multiplier }: { multiplier: number }) {
+  const style = DEFENSE_STYLES[multiplier] ?? {
+    color: 'inherit',
+    label: `${multiplier}×`,
+    icon: '',
+  }
+  return (
+    <strong className="type-defense-mult" style={{ color: style.color }}>
+      <span aria-hidden="true">{style.icon}</span> {style.label}
+    </strong>
+  )
 }

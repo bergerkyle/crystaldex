@@ -16,6 +16,7 @@ export interface PokemonListItem {
     color2: string
   } | null
   types: string[]
+  stats: PokemonStats
 }
 
 export interface EvolutionTarget {

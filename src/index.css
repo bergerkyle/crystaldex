@@ -2610,3 +2610,180 @@ a:hover {
   border-radius: 0;
   margin-top: 0;
 }
+
+.meta-chip-link {
+  cursor: pointer;
+}
+
+.type-icon-square {
+  margin-top: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+
+.type-icon-square img {
+  width: 72px;
+  height: 72px;
+  image-rendering: pixelated;
+}
+
+.type-matchup-list {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.type-matchup-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.type-matchup-chips {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0.35rem;
+}
+
+.type-pokemon-section {
+  margin-top: 1.5rem;
+}
+
+.type-pokemon-table td,
+.type-pokemon-table th {
+  white-space: nowrap;
+}
+
+.type-defenses {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.5rem 0;
+}
+
+.type-defense-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.type-defense-mult {
+  flex: none;
+  min-width: 4rem;
+}
+
+.type-defenses-section {
+  margin-top: 1.25rem;
+}
+
+.type-detail-badge {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 1.1rem;
+  zoom: 2;
+}
+
+.type-section-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.type-section-arrow {
+  transition: transform 0.15s;
+}
+
+.type-section-arrow.collapsed {
+  transform: rotate(-90deg);
+}
+
+.move-table-wrap[hidden] {
+  display: none;
+}
+
+.type-list-section {
+  margin-top: 1.5rem;
+}
+
+.move-detail-content.type-detail-content {
+  max-width: none;
+}
+
+@media (max-width: 768px) {
+  .moves-page:has(.type-detail-content) {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .type-detail-content .move-table th,
+  .type-detail-content .move-table td {
+    padding: 0.35rem 0.25rem;
+  }
+
+  .move-detail-page:has(.type-detail-content) {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+.moves-page .move-table.type-pokemon-table th:nth-child(n + 2),
+.moves-page .move-table.type-pokemon-table td:nth-child(n + 2) {
+  width: auto;
+  min-width: 0;
+  white-space: normal;
+}
+
+.type-matchups > p.muted,
+.type-defenses-section > p.muted {
+  margin: 0 0 0.4rem;
+}
+
+.type-detail-content .sort-btn {
+  white-space: nowrap;
+}
+
+.moves-page .move-table.type-pokemon-table th:nth-child(1),
+.moves-page .move-table.type-pokemon-table td:nth-child(1) {
+  width: 20%;
+}
+
+.moves-page .move-table.type-pokemon-table td:nth-child(1) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.moves-page .type-detail-content .move-table:not(.type-pokemon-table) th:nth-child(1),
+.moves-page .type-detail-content .move-table:not(.type-pokemon-table) td:nth-child(1) {
+  width: 20%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.moves-page .type-detail-content .move-table:not(.type-pokemon-table) th:nth-child(3),
+.moves-page .type-detail-content .move-table:not(.type-pokemon-table) td:nth-child(3) {
+  width: 17%;
+}
+
+.moves-page .type-detail-content .move-table:not(.type-pokemon-table) th:nth-child(4),
+.moves-page .type-detail-content .move-table:not(.type-pokemon-table) td:nth-child(4) {
+  width: 6.25rem;
+  min-width: 6.25rem;
+}
+
+.moves-page .type-detail-content .move-table:not(.type-pokemon-table) th:nth-child(5),
+.moves-page .type-detail-content .move-table:not(.type-pokemon-table) td:nth-child(5) {
+  width: 3.5rem;
+  min-width: 3.5rem;
+}

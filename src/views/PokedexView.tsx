@@ -1,4 +1,9 @@
-import { ColorOptions, colorSelectStyle, resolveSpritePalette, type SpriteColor } from '../blessings'
+import {
+  ColorOptions,
+  colorSelectStyle,
+  resolveSpritePalette,
+  type SpriteColor,
+} from '../blessings'
 import { useEffect, useMemo, useState } from 'react'
 import {
   formatName,

@@ -1,4 +1,9 @@
-import { ColorOptions, colorSelectStyle, resolveSpritePalette, type SpriteColor } from '../blessings'
+import {
+  ColorOptions,
+  colorSelectStyle,
+  resolveSpritePalette,
+  type SpriteColor,
+} from '../blessings'
 import { PokemonSprite } from '../PokemonSprite'
 import { useEffect, useState } from 'react'
 import {
@@ -21,7 +26,8 @@ import {
   moveAccuracy,
 } from '../pokemon'
 import { PokemonAutocomplete } from '../components/PokemonAutocomplete'
-import { CategoryMetaChip, TypeMetaChip } from './moveMeta'
+import { CategoryMetaChip, DefenseMultiplier, TypeMetaChip } from './moveMeta'
+import { defensiveMultipliers } from './typeChart'
 import { FIGHTING_TM_ICON, NORMAL_TM_ICON } from '../itemCategories'
 
 interface DetailAccordionSectionProps {
@@ -29,7 +35,7 @@ interface DetailAccordionSectionProps {
   children: React.ReactNode
 }
 
-function DetailAccordionSection({
+export function DetailAccordionSection({
   title,
   children,
 }: DetailAccordionSectionProps) {
@@ -577,6 +583,26 @@ export function PokemonDetailView({
               </span>
             </div>
           </div>
+          <section className="type-defenses-section">
+            <p className="muted">
+              The effectiveness of each type on{' '}
+              <strong>{formatName(detail.name, detail.region, allNames)}</strong>
+            </p>
+            <div className="type-defenses">
+              {defensiveMultipliers(detail.types).map(
+                ({ multiplier, types }) => (
+                  <div className="type-defense-row" key={multiplier}>
+                    <DefenseMultiplier multiplier={multiplier} />
+                    <span className="type-matchup-chips">
+                      {types.map((t) => (
+                        <TypeMetaChip key={t} type={t} />
+                      ))}
+                    </span>
+                  </div>
+                ),
+              )}
+            </div>
+          </section>
           {detail.moves.length > 0 && (
             <DetailAccordionSection title="Moves">
               <div className="moves">
