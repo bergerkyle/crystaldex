@@ -41,7 +41,7 @@ function invert(map: Record<number, string>): Map<string, number> {
   )
 }
 
-interface PickerOption {
+export interface PickerOption {
   key: string
   label: string
 }
@@ -67,7 +67,7 @@ function PencilIcon() {
 
 // Search dropdown that opens when the pencil is clicked and closes once an
 // option is chosen (or on Escape / outside click).
-function EditablePicker({
+export function EditablePicker({
   options,
   onSelect,
   label,
