@@ -1607,8 +1607,17 @@ function parseSpeciesAbilities(source: string): Map<string, SpeciesAbilities> {
 // loadwildmon lines look like: `loadwildmon BAGON, 1`
 const LOADWILDMON_RE = /^\s*loadwildmon\s+([A-Z][A-Z0-9_]*)\s*,\s*\d+/gm
 
-// givepoke lines look like: `givepoke MERCURY, 15, MYSTIC_WATER, ...`
-const GIVEPOKE_RE = /^\s*givepoke\s+([A-Z][A-Z0-9_]*)\s*,/gm
+// Other commands that hand out or offer a fixed species as their first argument:
+//   givepoke MERCURY, 15, ...           (gift)
+//   recruit MERCURY, 0, MYSTIC_WATER, ... (djinn and other recruits)
+//   pick_mon CHARMANDER, 5              (pick-one menu option)
+//   monshop_mon MAREEP, 0, 500          (Pokemon shop stock)
+const GIVEPOKE_RE =
+  /^\s*(?:givepoke|recruit|pick_mon|monshop_mon)\s+([A-Z][A-Z0-9_]*)\s*,/gm
+
+// Maps that run the shared starter pick (game/starter_pick.asm) get its options.
+const STARTER_PICK_PATH = 'game/starter_pick.asm'
+const STARTER_PICK_CALL_RE = /^\s*farscall\s+StarterPickScript\b/m
 
 // Maps that live directly under maps/ (no region subfolder) need an explicit
 // region assignment. Keys are the UPPER_SNAKE_CASE route token derived from the
@@ -1641,11 +1650,19 @@ export async function fetchFixedEncounters(
   entriesByKey: Map<string, PokemonEntry>,
 ): Promise<FixedEncounterEntry[]> {
   const mapSources = await fetchMapSources(tree)
+  const starterSource = mapSources.some(({ source }) =>
+    STARTER_PICK_CALL_RE.test(source),
+  )
+    ? await fetchRaw(STARTER_PICK_PATH)
+    : ''
   const results: FixedEncounterEntry[] = []
   for (const { path, source } of mapSources) {
     const matches = [
       ...source.matchAll(LOADWILDMON_RE),
       ...source.matchAll(GIVEPOKE_RE),
+      ...(STARTER_PICK_CALL_RE.test(source)
+        ? starterSource.matchAll(GIVEPOKE_RE)
+        : []),
     ]
     if (matches.length === 0) continue
 
@@ -1989,7 +2006,7 @@ function parseMapItemLocations(
 
   for (const line of source.split('\n')) {
     const item = line.match(
-      /^\s*(?:giveitem|verbosegiveitem|itemball)\s+([A-Z0-9_]+)\b/i,
+      /^\s*(?:giveitem|verbosegiveitem|itemball|pick_item|itemshop_item)\s+([A-Z0-9_]+)\b/i,
     )
     if (!item) continue
     const token = item[1].toUpperCase()
