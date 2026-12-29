@@ -81,7 +81,9 @@ export function MoveDetailView({
             />
           )}
           {moveDetail.tutors && moveDetail.tutors.length > 0 && (
-            <DetailAccordionSection title="Move Tutor">
+            <DetailAccordionSection
+              title={`Move Tutor (${moveDetail.learners?.tutor.length ?? 0})`}
+            >
               <dl className="move-attributes">
                 {moveDetail.tutors.map((t) => (
                   <Fragment key={t.location}>
@@ -102,7 +104,7 @@ export function MoveDetailView({
               {moveDetail.learners && moveDetail.learners.tutor.length > 0 && (
                 <>
                   <h4 className="move-key">
-                    Eligible Pokémon ({moveDetail.learners.tutor.length})
+                    Eligible Pokémon
                   </h4>
                   <LearnerList
                     learners={moveDetail.learners.tutor}
