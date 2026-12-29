@@ -83,6 +83,22 @@ export interface MoveCatalogItem {
   flags: string[]
 }
 
+export interface MoveLearner {
+  name: string
+  region: string
+  detail: string
+}
+
+export interface MoveDetailItem extends MoveCatalogItem {
+  tutors?: { location: string; region: string; route: string; cost: string }[]
+  learners?: {
+    levelUp: MoveLearner[]
+    tm: MoveLearner[]
+    tutor: MoveLearner[]
+    egg: MoveLearner[]
+  }
+}
+
 const NEVER_MISS_MOVES = new Set([
   'SANDSTORM',
   'HAIL',
@@ -250,6 +266,7 @@ export interface PokemonDetail {
   evolutions: Evolution[]
   evolutionSources: EvolutionSource[]
   moves: Move[]
+  eggMoves: Omit<TmMove, 'label'>[]
   tmMoves: TmMove[]
   sprites: Sprites
   shinyPalette: ShinyPalette | null

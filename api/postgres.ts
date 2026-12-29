@@ -34,6 +34,8 @@ import {
   parseStats,
   parseTmHm,
   parseTmHmLearnset,
+  parseEggMoves,
+  EGG_MOVES_PATHS,
   resolveLearnsetReferences,
   parseShinyPalette,
   parseTypes,
@@ -48,6 +50,7 @@ import {
   type TrainerMon,
   type TrainerTeam,
 } from './trainerParser.js'
+import { tutorsForMove, type MoveTutor } from './moveTutors.js'
 import { SOURCE_SPECIES } from './sourceStats.js'
 
 // ---------------------------------------------------------------------------
@@ -232,6 +235,11 @@ export async function syncDatabase(): Promise<{
   ])
   const validMoveKeys = new Set(catalog.map((c) => c.key))
   const validItemKeys = new Set(itemCatalog.map((i) => i.key))
+  const eggMovesBySpecies = new Map<string, string[]>()
+  for (const path of EGG_MOVES_PATHS) {
+    for (const [key, moves] of parseEggMoves(await fetchRaw(path)))
+      eggMovesBySpecies.set(key, moves)
+  }
   console.log(
     `[sync] parsed move catalog: ${catalog.length} moves, ability catalog: ${abilityCatalog.length} abilities, item catalog: ${itemCatalog.length} items`,
   )
@@ -494,8 +502,41 @@ export async function syncDatabase(): Promise<{
     `[sync] built write sets: pokemon=${upserts.length}, evo_sets=${evoWrites.length}, tmhm_sets=${tmhmWrites.length}`,
   )
 
+  // Egg moves are listed on base species only; evolved forms inherit them.
+  const eggMovesByName = new Map<string, Set<string>>()
+  const addEggMoves = (name: string, moves: string[]) => {
+    const set = eggMovesByName.get(name) ?? new Set<string>()
+    for (const mv of moves) if (validMoveKeys.has(mv)) set.add(mv)
+    eggMovesByName.set(name, set)
+  }
+  const evosByName = new Map(evoWrites.map((e) => [e.name, e.evolutions]))
+  for (const entry of entries) {
+    const moves = eggMovesBySpecies.get(normalizeKey(entry.name))
+    if (!moves?.length) continue
+    const queue = [entry.name]
+    const seen = new Set(queue)
+    while (queue.length > 0) {
+      const name = queue.shift()!
+      addEggMoves(name, moves)
+      for (const ev of evosByName.get(name) ?? []) {
+        if (seen.has(ev.to.name)) continue
+        seen.add(ev.to.name)
+        queue.push(ev.to.name)
+      }
+    }
+  }
+  const eggMoveRows = [...eggMovesByName].flatMap(([name, moves]) =>
+    [...moves].map((move_key) => ({ pokemon_name: name, move_key })),
+  )
+
   // Full refresh: clear tables, then repopulate from source.
   console.log('[sync] clearing database tables')
+  const clearEggMoves = await supabase
+    .from('pokemon_egg_moves')
+    .delete()
+    .gt('id', 0)
+  if (clearEggMoves.error)
+    throw new Error(`Clear egg moves failed: ${clearEggMoves.error.message}`)
   const clearTmhm = await supabase.from('pokemon_tmhm').delete().gt('id', 0)
   if (clearTmhm.error)
     throw new Error(`Clear tm/hm failed: ${clearTmhm.error.message}`)
@@ -643,6 +684,12 @@ export async function syncDatabase(): Promise<{
       sort: r.sort,
     })),
   )
+  for (const batch of chunk(eggMoveRows, 500)) {
+    const { error } = await supabase.from('pokemon_egg_moves').insert(batch)
+    if (error) throw new Error(`Insert egg moves failed: ${error.message}`)
+  }
+  console.log(`[sync] inserted egg move rows: ${eggMoveRows.length}`)
+
   for (const batch of chunk(tmhmRows, 500)) {
     const { error } = await supabase.from('pokemon_tmhm').insert(batch)
     if (error) throw new Error(`Insert tm/hm failed: ${error.message}`)
@@ -878,6 +925,16 @@ export interface PokemonDetail {
     accuracy: number
     pp: number
   }[]
+  eggMoves: {
+    key: string
+    name: string
+    description: string
+    power: number
+    type: string
+    category: string
+    accuracy: number
+    pp: number
+  }[]
   tmMoves: {
     label: string
     key: string
@@ -952,7 +1009,7 @@ export async function getPokemon(name: string): Promise<PokemonDetail | null> {
   if (error) throw new Error(error.message)
   if (!p) return null
 
-  const [evoRes, evoSourceRes, moveRes, tmhmRes, encounterRes] =
+  const [evoRes, evoSourceRes, moveRes, tmhmRes, eggRes, encounterRes] =
     await Promise.all([
       supabase
         .from('evolutions')
@@ -971,6 +1028,11 @@ export async function getPokemon(name: string): Promise<PokemonDetail | null> {
         .eq('pokemon_name', name)
         .order('sort'),
       supabase
+        .from('pokemon_egg_moves')
+        .select('move_key')
+        .eq('pokemon_name', name)
+        .order('id'),
+      supabase
         .from('location_encounters')
         .select('region, route, method, rod, time, tree, rate')
         .eq('pokemon_name', name)
@@ -981,6 +1043,7 @@ export async function getPokemon(name: string): Promise<PokemonDetail | null> {
   if (evoSourceRes.error) throw new Error(evoSourceRes.error.message)
   if (moveRes.error) throw new Error(moveRes.error.message)
   if (tmhmRes.error) throw new Error(tmhmRes.error.message)
+  if (eggRes.error) throw new Error(eggRes.error.message)
   if (encounterRes.error) throw new Error(encounterRes.error.message)
 
   const sourceNames = [
@@ -1039,6 +1102,7 @@ export async function getPokemon(name: string): Promise<PokemonDetail | null> {
   const moveKeys = new Set<string>()
   for (const row of moveRes.data ?? []) moveKeys.add(row.move_key)
   for (const row of tmhmRes.data ?? []) moveKeys.add(row.move_key)
+  for (const row of eggRes.data ?? []) moveKeys.add(row.move_key)
 
   const moveDefsByKey = new Map<string, MoveDef>()
   if (moveKeys.size > 0) {
@@ -1138,6 +1202,19 @@ export async function getPokemon(name: string): Promise<PokemonDetail | null> {
       const move = moveDefsByKey.get(row.move_key)
       return {
         level: row.level,
+        key: row.move_key,
+        name: move?.name ?? row.move_key,
+        description: move?.description ?? '',
+        power: move?.power ?? 0,
+        type: move?.type ?? '',
+        category: move?.category ?? '',
+        accuracy: move?.accuracy ?? 0,
+        pp: move?.pp ?? 0,
+      }
+    }),
+    eggMoves: (eggRes.data ?? []).map((row) => {
+      const move = moveDefsByKey.get(row.move_key)
+      return {
         key: row.move_key,
         name: move?.name ?? row.move_key,
         description: move?.description ?? '',
@@ -1327,7 +1404,23 @@ export async function listMoves(): Promise<MoveDef[]> {
   return (data ?? []) as MoveDef[]
 }
 
-export async function getMove(key: string): Promise<MoveDef | null> {
+export interface MoveLearner {
+  name: string
+  region: string
+  detail: string
+}
+
+export interface MoveDetail extends MoveDef {
+  tutors: MoveTutor[]
+  learners: {
+    levelUp: MoveLearner[]
+    tm: MoveLearner[]
+    tutor: MoveLearner[]
+    egg: MoveLearner[]
+  }
+}
+
+export async function getMove(key: string): Promise<MoveDetail | null> {
   const supabase = getSupabase()
   const { data, error } = await supabase
     .from('moves')
@@ -1337,7 +1430,67 @@ export async function getMove(key: string): Promise<MoveDef | null> {
     .eq('key', key)
     .maybeSingle()
   if (error) throw new Error(error.message)
-  return data ? (data as MoveDef) : null
+  if (!data) return null
+
+  const [levelRes, tmRes, eggRes] = await Promise.all([
+    supabase
+      .from('pokemon_moves')
+      .select('pokemon_name, level')
+      .eq('move_key', key)
+      .order('level'),
+    supabase
+      .from('pokemon_tmhm')
+      .select('pokemon_name, label, sort')
+      .eq('move_key', key)
+      .order('sort'),
+    supabase
+      .from('pokemon_egg_moves')
+      .select('pokemon_name')
+      .eq('move_key', key)
+      .order('pokemon_name'),
+  ])
+  if (levelRes.error) throw new Error(levelRes.error.message)
+  if (tmRes.error) throw new Error(tmRes.error.message)
+  if (eggRes.error) throw new Error(eggRes.error.message)
+
+  const names = [
+    ...new Set([
+      ...(levelRes.data ?? []).map((r) => r.pokemon_name),
+      ...(tmRes.data ?? []).map((r) => r.pokemon_name),
+      ...(eggRes.data ?? []).map((r) => r.pokemon_name),
+    ]),
+  ]
+  const regionByName = new Map<string, string>()
+  for (const batch of chunk(names, 200)) {
+    const { data: rows, error: rowsError } = await supabase
+      .from('pokemon')
+      .select('name, region')
+      .in('name', batch)
+    if (rowsError) throw new Error(rowsError.message)
+    for (const r of rows ?? []) regionByName.set(r.name, r.region)
+  }
+
+  const toLearner = (name: string, detail: string): MoveLearner => ({
+    name,
+    region: regionByName.get(name) ?? '',
+    detail,
+  })
+  return {
+    ...(data as MoveDef),
+    tutors: tutorsForMove(key),
+    learners: {
+      levelUp: (levelRes.data ?? []).map((r) =>
+        toLearner(r.pokemon_name, `Lv. ${r.level}`),
+      ),
+      tm: (tmRes.data ?? [])
+        .filter((r) => r.label)
+        .map((r) => toLearner(r.pokemon_name, r.label)),
+      tutor: (tmRes.data ?? [])
+        .filter((r) => !r.label)
+        .map((r) => toLearner(r.pokemon_name, 'Tutor')),
+      egg: (eggRes.data ?? []).map((r) => toLearner(r.pokemon_name, 'Egg')),
+    },
+  }
 }
 
 export async function getAbout(): Promise<{

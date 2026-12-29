@@ -24,6 +24,7 @@ import {
   type LocationInfo,
   type ItemListItem,
   type MoveCatalogItem,
+  type MoveDetailItem,
   type PokemonDetail,
   type PokemonListItem,
   type RouteEncounter,
@@ -189,7 +190,7 @@ export default function App() {
     useState(false)
   const [mobileMovesSidebarOpen, setMobileMovesSidebarOpen] = useState(false)
 
-  const [moveDetail, setMoveDetail] = useState<MoveCatalogItem | null>(null)
+  const [moveDetail, setMoveDetail] = useState<MoveDetailItem | null>(null)
   const [moveDetailError, setMoveDetailError] = useState<string | null>(null)
   const [loadingMoveDetail, setLoadingMoveDetail] = useState(false)
 
@@ -337,7 +338,7 @@ export default function App() {
     fetch(`/api/moves/${encodeURIComponent(route.key)}`)
       .then((res) => {
         if (!res.ok) throw new Error(`Failed to load move (${res.status})`)
-        return res.json() as Promise<MoveCatalogItem>
+        return res.json() as Promise<MoveDetailItem>
       })
       .then(setMoveDetail)
       .catch((err: unknown) =>
@@ -658,6 +659,13 @@ export default function App() {
             loadingMoveDetail={loadingMoveDetail}
             moveList={moveList}
             onOpenMove={(key) => navigate({ view: 'move', key })}
+            allNames={allNames}
+            onSelectPokemon={(name) =>
+              navigate({ view: 'pokedex', pokemon: name })
+            }
+            onOpenLocation={(region, routeName) =>
+              navigate({ view: 'location', region, route: routeName })
+            }
           />
         </MovesView>
       )}

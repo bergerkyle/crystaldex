@@ -663,6 +663,36 @@ export function PokemonDetailView({
               </div>
             </DetailAccordionSection>
           )}
+          {detail.eggMoves.length > 0 && (
+            <DetailAccordionSection title="Egg Moves">
+              <div className="moves">
+                <ul className="move-list">
+                  {detail.eggMoves.map((m) => (
+                    <li key={m.key} className="mb-2">
+                      <span className="move-level">Egg</span>
+                      <button
+                        className="move-link mb-1"
+                        onClick={() => onOpenMove(m.key)}
+                      >
+                        {m.name}
+                      </button>
+                      <span className="move-meta">
+                        <TypeMetaChip type={m.type} />
+                        <CategoryMetaChip category={m.category} />
+                        <span className="meta-text">
+                          Pow {m.power > 0 ? m.power : '-'}
+                        </span>
+                        <span className="meta-text">
+                          Acc {moveAccuracy(m) > 0 ? moveAccuracy(m) : '-'}
+                        </span>
+                        <span className="meta-text">PP {m.pp}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </DetailAccordionSection>
+          )}
 
           {displayEncounters.length > 0 && (
             <DetailAccordionSection title="Wild Location">
