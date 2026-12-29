@@ -87,6 +87,14 @@ create table if not exists public.pokemon_tmhm (
   sort          integer not null default 0
 );
 
+-- Egg moves: moves a Pokémon can learn from breeding. Base-species egg moves
+-- are copied to every evolved form during sync.
+create table if not exists public.pokemon_egg_moves (
+  id            bigint generated always as identity primary key,
+  pokemon_name  text not null references public.pokemon(name) on delete cascade,
+  move_key      text not null references public.moves(key) on delete cascade
+);
+
 -- Wild encounter rows for location pages and pokemon detail encounter lists.
 create table if not exists public.location_encounters (
   id             bigint generated always as identity primary key,
@@ -220,6 +228,8 @@ create index if not exists pokemon_moves_pokemon_name_idx on public.pokemon_move
 create index if not exists pokemon_moves_move_key_idx on public.pokemon_moves (move_key);
 create index if not exists pokemon_tmhm_pokemon_name_idx on public.pokemon_tmhm (pokemon_name);
 create index if not exists pokemon_tmhm_move_key_idx on public.pokemon_tmhm (move_key);
+create index if not exists pokemon_egg_moves_pokemon_name_idx on public.pokemon_egg_moves (pokemon_name);
+create index if not exists pokemon_egg_moves_move_key_idx on public.pokemon_egg_moves (move_key);
 create index if not exists location_encounters_region_route_idx on public.location_encounters (region, route);
 create index if not exists location_encounters_pokemon_name_idx on public.location_encounters (pokemon_name);
 create index if not exists pokemon_ability_id_idx on public.pokemon (ability_id);
@@ -235,6 +245,7 @@ alter table public.evolutions enable row level security;
 alter table public.moves enable row level security;
 alter table public.pokemon_moves enable row level security;
 alter table public.pokemon_tmhm enable row level security;
+alter table public.pokemon_egg_moves enable row level security;
 alter table public.location_encounters enable row level security;
 alter table public.abilities enable row level security;
 alter table public.items enable row level security;

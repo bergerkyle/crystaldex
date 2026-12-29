@@ -1449,6 +1449,33 @@ export function parseTmHmLearnset(source: string): string[] {
     .filter((s) => /^[A-Z0-9_]+$/.test(s))
 }
 
+export const EGG_MOVES_PATHS = [
+  'data/pokemon/egg_moves_kanto.asm',
+  'data/pokemon/egg_moves_johto.asm',
+]
+
+// Parse `<Species>EggMoves:` blocks of `dw MOVE` lines into normalized species
+// key -> move constants. Empty `NoEggMoves*` blocks are skipped.
+export function parseEggMoves(source: string): Map<string, string[]> {
+  const result = new Map<string, string[]>()
+  let current: string[] | null = null
+  for (const raw of source.split('\n')) {
+    const label = raw.match(/^(\w+)EggMoves:/)
+    if (label) {
+      current = []
+      result.set(normalizeKey(label[1]), current)
+      continue
+    }
+    if (/^\w+:/.test(raw)) {
+      current = null
+      continue
+    }
+    const move = raw.split(';')[0].match(/^\s*dw\s+([A-Z0-9_]+)\s*$/)
+    if (current && move) current.push(move[1])
+  }
+  return result
+}
+
 export const TMHM_LEARN_PATH = 'engine/items/tmhm2.asm'
 
 // Parse UniversalTMs (move constants every species learns) and NoTMSpecies
