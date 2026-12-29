@@ -90,8 +90,13 @@ export interface MoveLearner {
 }
 
 export interface MoveDetailItem extends MoveCatalogItem {
-  tutors?: { location: string; cost: string }[]
-  learners?: { levelUp: MoveLearner[]; tm: MoveLearner[]; egg: MoveLearner[] }
+  tutors?: { location: string; region: string; route: string; cost: string }[]
+  learners?: {
+    levelUp: MoveLearner[]
+    tm: MoveLearner[]
+    tutor: MoveLearner[]
+    egg: MoveLearner[]
+  }
 }
 
 const NEVER_MISS_MOVES = new Set([

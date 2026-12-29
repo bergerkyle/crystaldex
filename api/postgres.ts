@@ -1412,7 +1412,12 @@ export interface MoveLearner {
 
 export interface MoveDetail extends MoveDef {
   tutors: MoveTutor[]
-  learners: { levelUp: MoveLearner[]; tm: MoveLearner[]; egg: MoveLearner[] }
+  learners: {
+    levelUp: MoveLearner[]
+    tm: MoveLearner[]
+    tutor: MoveLearner[]
+    egg: MoveLearner[]
+  }
 }
 
 export async function getMove(key: string): Promise<MoveDetail | null> {
@@ -1477,9 +1482,12 @@ export async function getMove(key: string): Promise<MoveDetail | null> {
       levelUp: (levelRes.data ?? []).map((r) =>
         toLearner(r.pokemon_name, `Lv. ${r.level}`),
       ),
-      tm: (tmRes.data ?? []).map((r) =>
-        toLearner(r.pokemon_name, r.label || 'Tutor'),
-      ),
+      tm: (tmRes.data ?? [])
+        .filter((r) => r.label)
+        .map((r) => toLearner(r.pokemon_name, r.label)),
+      tutor: (tmRes.data ?? [])
+        .filter((r) => !r.label)
+        .map((r) => toLearner(r.pokemon_name, 'Tutor')),
       egg: (eggRes.data ?? []).map((r) => toLearner(r.pokemon_name, 'Egg')),
     },
   }

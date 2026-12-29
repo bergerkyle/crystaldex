@@ -24,6 +24,7 @@ interface MoveDetailViewProps {
   onOpenMove: (key: string) => void
   allNames: Set<string>
   onSelectPokemon: (name: string) => void
+  onOpenLocation: (region: string, route: string) => void
 }
 
 export function MoveDetailView({
@@ -34,6 +35,7 @@ export function MoveDetailView({
   onOpenMove,
   allNames,
   onSelectPokemon,
+  onOpenLocation,
 }: MoveDetailViewProps) {
   return (
     <main className="move-detail-page !pt-0">
@@ -76,14 +78,26 @@ export function MoveDetailView({
                 {moveDetail.tutors.map((t) => (
                   <Fragment key={t.location}>
                     <dt>Location</dt>
-                    <dd>{t.location}</dd>
-                    <dt>Requirements</dt>
                     <dd>
-                      {t.cost}; the Pokémon must be compatible with the move
+                      <button
+                        className="move-link"
+                        onClick={() => onOpenLocation(t.region, t.route)}
+                      >
+                        {t.location}
+                      </button>
                     </dd>
+                    <dt>Requirements</dt>
+                    <dd>{t.cost}</dd>
                   </Fragment>
                 ))}
               </dl>
+              {moveDetail.learners && (
+                <LearnerList
+                  learners={moveDetail.learners.tutor}
+                  allNames={allNames}
+                  onSelectPokemon={onSelectPokemon}
+                />
+              )}
             </DetailAccordionSection>
           )}
           {moveDetail.learners && (
@@ -150,21 +164,39 @@ function LearnerSection({
   if (learners.length === 0) return null
   return (
     <DetailAccordionSection title={`${title} (${learners.length})`}>
-      <div className="moves">
-        <ul className="move-list">
-          {learners.map((l, i) => (
-            <li key={`${l.name}-${l.detail}-${i}`} className="mb-2">
-              <span className="move-level">{l.detail}</span>
-              <button
-                className="move-link mb-1"
-                onClick={() => onSelectPokemon(l.name.toLowerCase())}
-              >
-                {formatName(l.name, l.region, allNames)}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <LearnerList
+        learners={learners}
+        allNames={allNames}
+        onSelectPokemon={onSelectPokemon}
+      />
     </DetailAccordionSection>
+  )
+}
+
+function LearnerList({
+  learners,
+  allNames,
+  onSelectPokemon,
+}: {
+  learners: MoveLearner[]
+  allNames: Set<string>
+  onSelectPokemon: (name: string) => void
+}) {
+  return (
+    <div className="moves">
+      <ul className="move-list">
+        {learners.map((l, i) => (
+          <li key={`${l.name}-${l.detail}-${i}`} className="mb-2">
+            <span className="move-level">{l.detail}</span>
+            <button
+              className="move-link mb-1"
+              onClick={() => onSelectPokemon(l.name.toLowerCase())}
+            >
+              {formatName(l.name, l.region, allNames)}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

@@ -663,6 +663,9 @@ export default function App() {
             onSelectPokemon={(name) =>
               navigate({ view: 'pokedex', pokemon: name })
             }
+            onOpenLocation={(region, routeName) =>
+              navigate({ view: 'location', region, route: routeName })
+            }
           />
         </MovesView>
       )}

@@ -209,7 +209,8 @@ const SHRINE_LOCATION_OVERRIDES: Record<string, string> = {
 }
 
 // Locations that get a page even though they have no encounters, because a
-// shrine links to them (or, for the towns, is shown on them).
+// shrine links to them (or, for the towns, is shown on them) or a move tutor
+// is there.
 export const EXTRA_LOCATIONS: { region: string; route: string }[] = [
   { region: 'kanto', route: 'POWER_PLANT' },
   { region: 'kanto', route: 'MOUNT_MOON_SQUARE' },
@@ -220,6 +221,10 @@ export const EXTRA_LOCATIONS: { region: string; route: string }[] = [
   { region: 'kanto', route: 'CELADON_CITY' },
   { region: 'kanto', route: 'SAFFRON_CITY' },
   { region: 'kanto', route: 'LAVENDER_TOWN' },
+  { region: 'johto', route: 'GOLDENROD_CITY' },
+  { region: 'hoenn', route: 'MAUVILLE_CITY' },
+  { region: 'hoenn', route: 'SOOTOPOLIS_CITY' },
+  { region: 'hoenn', route: 'VERDANTURF_TOWN' },
 ]
 
 const META_KEY = 'shrines_json'
