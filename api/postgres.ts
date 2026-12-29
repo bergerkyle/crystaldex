@@ -50,6 +50,7 @@ import {
   type TrainerMon,
   type TrainerTeam,
 } from './trainerParser.js'
+import { tutorsForMove, type MoveTutor } from './moveTutors.js'
 import { SOURCE_SPECIES } from './sourceStats.js'
 
 // ---------------------------------------------------------------------------
@@ -1410,6 +1411,7 @@ export interface MoveLearner {
 }
 
 export interface MoveDetail extends MoveDef {
+  tutors: MoveTutor[]
   learners: { levelUp: MoveLearner[]; tm: MoveLearner[]; egg: MoveLearner[] }
 }
 
@@ -1470,6 +1472,7 @@ export async function getMove(key: string): Promise<MoveDetail | null> {
   })
   return {
     ...(data as MoveDef),
+    tutors: tutorsForMove(key),
     learners: {
       levelUp: (levelRes.data ?? []).map((r) =>
         toLearner(r.pokemon_name, `Lv. ${r.level}`),

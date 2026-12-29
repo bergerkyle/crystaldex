@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import {
   formatName,
   moveAccuracy,
@@ -69,6 +70,22 @@ export function MoveDetailView({
             <span className="meta-text">PP {moveDetail.pp}</span>
           </p>
           <MoveAttributesList move={moveDetail} />
+          {moveDetail.tutors && moveDetail.tutors.length > 0 && (
+            <DetailAccordionSection title="Move Tutor">
+              <dl className="move-attributes">
+                {moveDetail.tutors.map((t) => (
+                  <Fragment key={t.location}>
+                    <dt>Location</dt>
+                    <dd>{t.location}</dd>
+                    <dt>Requirements</dt>
+                    <dd>
+                      {t.cost}; the Pokémon must be compatible with the move
+                    </dd>
+                  </Fragment>
+                ))}
+              </dl>
+            </DetailAccordionSection>
+          )}
           {moveDetail.learners && (
             <>
               <LearnerSection

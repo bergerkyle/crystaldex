@@ -90,6 +90,7 @@ export interface MoveLearner {
 }
 
 export interface MoveDetailItem extends MoveCatalogItem {
+  tutors?: { location: string; cost: string }[]
   learners?: { levelUp: MoveLearner[]; tm: MoveLearner[]; egg: MoveLearner[] }
 }
 
