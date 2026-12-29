@@ -633,13 +633,13 @@ export function PokemonDetailView({
               </div>
             </DetailAccordionSection>
           )}
-          {detail.eggMoves.length > 0 && (
-            <DetailAccordionSection title="Egg Moves">
+          {detail.tmMoves.length > 0 && (
+            <DetailAccordionSection title="TM/HM Moves">
               <div className="moves">
                 <ul className="move-list">
-                  {detail.eggMoves.map((m) => (
-                    <li key={m.key} className="mb-2">
-                      <span className="move-level">Egg</span>
+                  {detail.tmMoves.map((m, i) => (
+                    <li key={`${m.label}-${m.key}-${i}`} className="mb-2">
+                      <span className="move-level">{m.label || 'Tutor'}</span>
                       <button
                         className="move-link mb-1"
                         onClick={() => onOpenMove(m.key)}
@@ -663,13 +663,13 @@ export function PokemonDetailView({
               </div>
             </DetailAccordionSection>
           )}
-          {detail.tmMoves.length > 0 && (
-            <DetailAccordionSection title="TM/HM Moves">
+          {detail.eggMoves.length > 0 && (
+            <DetailAccordionSection title="Egg Moves">
               <div className="moves">
                 <ul className="move-list">
-                  {detail.tmMoves.map((m, i) => (
-                    <li key={`${m.label}-${m.key}-${i}`} className="mb-2">
-                      <span className="move-level">{m.label || 'Tutor'}</span>
+                  {detail.eggMoves.map((m) => (
+                    <li key={m.key} className="mb-2">
+                      <span className="move-level">Egg</span>
                       <button
                         className="move-link mb-1"
                         onClick={() => onOpenMove(m.key)}
