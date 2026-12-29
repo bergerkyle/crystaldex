@@ -103,9 +103,9 @@ export function MoveDetailView({
               </dl>
               {moveDetail.learners && moveDetail.learners.tutor.length > 0 && (
                 <>
-                  <h4 className="move-key">
-                    Eligible Pokémon
-                  </h4>
+                  <dl className="move-attributes">
+                    <dt className="mb-2">Eligible Pokémon</dt>
+                  </dl>
                   <LearnerList
                     learners={moveDetail.learners.tutor}
                     allNames={allNames}
