@@ -72,6 +72,14 @@ export function MoveDetailView({
             <span className="meta-text">PP {moveDetail.pp}</span>
           </p>
           <MoveAttributesList move={moveDetail} />
+          {moveDetail.learners && (
+            <LearnerSection
+              title="Level Up"
+              learners={moveDetail.learners.levelUp}
+              allNames={allNames}
+              onSelectPokemon={onSelectPokemon}
+            />
+          )}
           {moveDetail.tutors && moveDetail.tutors.length > 0 && (
             <DetailAccordionSection title="Move Tutor">
               <dl className="move-attributes">
@@ -91,23 +99,22 @@ export function MoveDetailView({
                   </Fragment>
                 ))}
               </dl>
-              {moveDetail.learners && (
-                <LearnerList
-                  learners={moveDetail.learners.tutor}
-                  allNames={allNames}
-                  onSelectPokemon={onSelectPokemon}
-                />
+              {moveDetail.learners && moveDetail.learners.tutor.length > 0 && (
+                <>
+                  <h4 className="move-key">
+                    Eligible Pokémon ({moveDetail.learners.tutor.length})
+                  </h4>
+                  <LearnerList
+                    learners={moveDetail.learners.tutor}
+                    allNames={allNames}
+                    onSelectPokemon={onSelectPokemon}
+                  />
+                </>
               )}
             </DetailAccordionSection>
           )}
           {moveDetail.learners && (
             <>
-              <LearnerSection
-                title="Level Up"
-                learners={moveDetail.learners.levelUp}
-                allNames={allNames}
-                onSelectPokemon={onSelectPokemon}
-              />
               <LearnerSection
                 title="Breeding"
                 learners={moveDetail.learners.egg}
