@@ -639,6 +639,7 @@ export function PokemonDetailView({
                 <ul className="move-list">
                   {detail.eggMoves.map((m) => (
                     <li key={m.key} className="mb-2">
+                      <span className="move-level">Egg</span>
                       <button
                         className="move-link mb-1"
                         onClick={() => onOpenMove(m.key)}
